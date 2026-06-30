@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "PayStation",
+    "slug": "paystation",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "scheme": "paystation",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1F3F68"
+      }
+    }
+  }
+}
