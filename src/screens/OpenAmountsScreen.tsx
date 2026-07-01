@@ -13,6 +13,7 @@ export default function OpenAmountsScreen({ openAmounts, friends }: { openAmount
   const payable = sumPayables(openAmounts);
   const balance = getOpenBalance(openAmounts);
   const receivables = openAmounts.filter(item => item.direction === 'receivable');
+  const payables = openAmounts.filter(item => item.direction === 'payable');
   return (
     <View style={styles.stack}>
       <Header title="Offene Beträge" subtitle="Aktuelle Schulden & Forderungen" />
@@ -33,6 +34,10 @@ export default function OpenAmountsScreen({ openAmounts, friends }: { openAmount
       <AppCard>
         <Text style={styles.cardTitle}>Du bekommst</Text>
         {receivables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
+      </AppCard>
+      <AppCard>
+        <Text style={styles.cardTitle}>Du schuldest</Text>
+        {payables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
       </AppCard>
     </View>
   );
