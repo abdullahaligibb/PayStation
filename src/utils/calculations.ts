@@ -1,4 +1,4 @@
-import { AppData, BudgetSummary, Transaction } from '../types';
+import { AppData, BudgetSummary, OpenAmount, Transaction } from '../types';
 
 export function createId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -20,4 +20,76 @@ export function upsertTransaction(data: AppData, transaction: Transaction): AppD
     ...data,
     transactions: [transaction, ...data.transactions]
   };
+}
+
+export function splitBill(totalAmount: number, participantCount: number): number {
+  if (totalAmount <= 0 || participantCount <= 0) {
+    return 0;
+  }
+
+  return Math.round((totalAmount / participantCount) * 100) / 100;
+}
+
+export function createSharedBill(
+  data: AppData,
+  payload: { totalAmount: number; description: string; payerId: string; participantIds: string[] }
+): AppData {
+  if (payload.totalAmount <= 0 || payload.participantIds.length < 2) {
+    return data;
+  }
+
+  const amountPerPerson = splitBill(payload.totalAmount, payload.participantIds.length);
+  const now = new Date().toISOString();
+  const sharedBill = {
+    id: createId('bill'),
+    totalAmount: payload.totalAmount,
+    description: payload.description,
+    payerId: payload.payerId,
+    participantIds: payload.participantIds,
+    amountPerPerson,
+    date: now
+  };
+
+  const openAmounts = createOpenAmountsForBill(data.user.id, payload, amountPerPerson, now);
+
+  return {
+    ...data,
+    sharedBills: [sharedBill, ...data.sharedBills],
+    openAmounts: [...openAmounts, ...data.openAmounts]
+  };
+}
+
+function createOpenAmountsForBill(
+  userId: string,
+  payload: { description: string; payerId: string; participantIds: string[] },
+  amountPerPerson: number,
+  createdAt: string
+): OpenAmount[] {
+  if (payload.payerId === userId) {
+    return payload.participantIds
+      .filter(participantId => participantId !== userId)
+      .map(participantId => ({
+        id: createId('open'),
+        friendId: participantId,
+        direction: 'receivable',
+        amount: amountPerPerson,
+        reason: payload.description,
+        status: 'open',
+        createdAt
+      }));
+  }
+
+  if (!payload.participantIds.includes(userId)) {
+    return [];
+  }
+
+  return [{
+    id: createId('open'),
+    friendId: payload.payerId,
+    direction: 'payable',
+    amount: amountPerPerson,
+    reason: payload.description,
+    status: 'open',
+    createdAt
+  }];
 }
