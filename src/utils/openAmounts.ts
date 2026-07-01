@@ -5,3 +5,9 @@ export function sumReceivables(openAmounts: OpenAmount[]): number {
     .filter(item => item.direction === 'receivable')
     .reduce((total, item) => total + item.amount, 0);
 }
+
+export function sumPayables(openAmounts: OpenAmount[]): number {
+  return openAmounts
+    .filter(item => item.direction === 'payable')
+    .reduce((total, item) => total + item.amount, 0);
+}
