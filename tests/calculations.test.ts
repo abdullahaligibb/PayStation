@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoData } from '../src/data/demoData';
-import { createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal, markOpenAmountPaid, splitBill, updateUserProfile, upsertTransaction } from '../src/utils/calculations';
+import { createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal, markOpenAmountPaid, splitBill, updateUserPreferences, updateUserProfile, upsertTransaction } from '../src/utils/calculations';
 import { Transaction } from '../src/types';
 
 describe('PayStation base calculations', () => {
@@ -56,6 +56,16 @@ describe('PayStation base calculations', () => {
     expect(next.user.name).toBe('Gabriel Muster');
     expect(next.user.email).toBe('gabriel@paystation.ch');
     expect(next.transactions).toEqual(demoData.transactions);
+  });
+
+  it('updates user preferences without overwriting other user data', () => {
+    const next = updateUserPreferences(demoData, {
+      locationSharingEnabled: true
+    });
+
+    expect(next.user.name).toBe(demoData.user.name);
+    expect(next.user.preferences.locationSharingEnabled).toBe(true);
+    expect(next.user.preferences.notificationsEnabled).toBe(demoData.user.preferences.notificationsEnabled);
   });
 
   it('deletes a transaction from the local app data', () => {

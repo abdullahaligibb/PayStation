@@ -12,7 +12,7 @@ import TransactionScreen from './src/screens/TransactionScreen';
 import { loadAppData, saveAppData } from './src/services/storage';
 import { colors } from './src/theme';
 import { AppData, BudgetSummary, CaptureDraft, OpenAmount, ScreenKey, Transaction } from './src/types';
-import { getBudgetSummary, updateUserProfile, upsertTransaction } from './src/utils/calculations';
+import { getBudgetSummary, updateUserPreferences, updateUserProfile, upsertTransaction } from './src/utils/calculations';
 import { chf } from './src/utils/format';
 
 export default function App() {
@@ -53,6 +53,10 @@ export default function App() {
     setData(updateUserProfile(data, profile));
   };
 
+  const savePreferences = (preferences: Partial<AppData['user']['preferences']>) => {
+    setData(updateUserPreferences(data, preferences));
+  };
+
   const navigateTo = (nextScreen: ScreenKey) => {
     if (nextScreen !== 'capture') {
       setCaptureDraft(null);
@@ -88,6 +92,7 @@ export default function App() {
                   onStartCapture={startCapture}
                   onCancelCapture={cancelCapture}
                   onSaveProfile={saveProfile}
+                  onSavePreferences={savePreferences}
                   onSaveTransaction={saveTransaction}
                 />
               </ScrollView>
@@ -108,6 +113,7 @@ export default function App() {
                   onStartCapture={startCapture}
                   onCancelCapture={cancelCapture}
                   onSaveProfile={saveProfile}
+                  onSavePreferences={savePreferences}
                   onSaveTransaction={saveTransaction}
                 />
               </ScrollView>
@@ -129,6 +135,7 @@ function ScreenContent({
   onStartCapture,
   onCancelCapture,
   onSaveProfile,
+  onSavePreferences,
   onSaveTransaction
 }: {
   screen: ScreenKey;
@@ -139,6 +146,7 @@ function ScreenContent({
   onStartCapture: (draft: CaptureDraft) => void;
   onCancelCapture: () => void;
   onSaveProfile: (profile: { name: string; email: string }) => void;
+  onSavePreferences: (preferences: Partial<AppData['user']['preferences']>) => void;
   onSaveTransaction: (transaction: Transaction) => void;
 }) {
   if (screen === 'home') {
@@ -150,7 +158,7 @@ function ScreenContent({
   }
 
   if (screen === 'profile') {
-    return <ProfileScreen user={data.user} onSave={onSaveProfile} />;
+    return <ProfileScreen user={data.user} data={data} summary={summary} onSave={onSaveProfile} onSavePreferences={onSavePreferences} />;
   }
 
   if (screen === 'open') {

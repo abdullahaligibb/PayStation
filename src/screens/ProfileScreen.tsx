@@ -3,10 +3,24 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
-import { User } from '../types';
+import SettingsToggle from '../components/SettingsToggle';
+import { AppData, BudgetSummary, User } from '../types';
 import { colors, radii } from '../theme';
+import { chf } from '../utils/format';
 
-export default function ProfileScreen({ user, onSave }: { user: User; onSave: (profile: { name: string; email: string }) => void }) {
+export default function ProfileScreen({
+  user,
+  data,
+  summary,
+  onSave,
+  onSavePreferences
+}: {
+  user: User;
+  data: AppData;
+  summary: BudgetSummary;
+  onSave: (profile: { name: string; email: string }) => void;
+  onSavePreferences: (preferences: Partial<User['preferences']>) => void;
+}) {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [error, setError] = useState('');
@@ -80,13 +94,41 @@ export default function ProfileScreen({ user, onSave }: { user: User; onSave: (p
       <View style={styles.row}>
         <AppCard style={styles.halfCard}>
           <Text style={styles.sectionTitle}>Statistiken</Text>
-          <Text style={styles.sectionCopy}>Budget- und Nutzungswerte werden hier gebuendelt angezeigt.</Text>
+          <View style={styles.statsGrid}>
+            <StatBox label="Transaktionen" value={String(data.transactions.length)} />
+            <StatBox label="Freunde" value={String(data.friends.length)} />
+            <StatBox label="Offen" value={String(data.openAmounts.filter(item => item.status === 'open').length)} />
+            <StatBox label="Budget" value={chf(summary.available)} />
+          </View>
         </AppCard>
         <AppCard style={styles.halfCard}>
           <Text style={styles.sectionTitle}>Einstellungen</Text>
-          <Text style={styles.sectionCopy}>Benachrichtigungen, Freigaben und Kontooptionen kommen als naechstes dazu.</Text>
+          <Text style={styles.sectionCopy}>Steuere hier die wichtigsten Freigaben für Profil und Alltag.</Text>
+          <View style={styles.toggleList}>
+            <SettingsToggle
+              title="Standortfreigabe"
+              description="Erlaubt lokale Features rund um Treffpunkte und gemeinsame Zahlungen."
+              value={user.preferences.locationSharingEnabled}
+              onToggle={nextValue => onSavePreferences({ locationSharingEnabled: nextValue })}
+            />
+            <SettingsToggle
+              title="Benachrichtigungen"
+              description="Informiert dich über offene Beträge, neue Einträge und Profilaktionen."
+              value={user.preferences.notificationsEnabled}
+              onToggle={nextValue => onSavePreferences({ notificationsEnabled: nextValue })}
+            />
+          </View>
         </AppCard>
       </View>
+    </View>
+  );
+}
+
+function StatBox({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.statBox}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue}>{value}</Text>
     </View>
   );
 }
@@ -163,6 +205,31 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: 10
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12
+  },
+  statBox: {
+    flexGrow: 1,
+    flexBasis: 120,
+    backgroundColor: colors.cardMuted,
+    borderRadius: radii.md,
+    padding: 14,
+    gap: 4
+  },
+  statLabel: {
+    color: colors.muted,
+    fontSize: 12,
+    fontWeight: '700'
+  },
+  statValue: {
+    color: colors.navy,
+    fontWeight: '900'
+  },
+  toggleList: {
+    gap: 14
   },
   error: {
     color: colors.red,

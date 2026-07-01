@@ -4,7 +4,11 @@ export const demoData: AppData = {
   user: {
     id: 'user-demo',
     name: 'Demo User',
-    email: 'demo@paystation.local'
+    email: 'demo@paystation.local',
+    preferences: {
+      locationSharingEnabled: false,
+      notificationsEnabled: true
+    }
   },
   friends: [
     { id: 'friend-luca', name: 'Luca' },

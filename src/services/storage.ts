@@ -29,7 +29,14 @@ export async function resetDemoData(): Promise<AppData> {
 
 function normalizeAppData(data: Partial<AppData>): AppData {
   return {
-    user: data.user ?? demoData.user,
+    user: {
+      ...demoData.user,
+      ...data.user,
+      preferences: {
+        ...demoData.user.preferences,
+        ...data.user?.preferences
+      }
+    },
     friends: data.friends ?? demoData.friends,
     transactions: data.transactions ?? [],
     sharedBills: data.sharedBills ?? [],
