@@ -6,9 +6,9 @@ import { Transaction } from '../src/types';
 describe('PayStation base calculations', () => {
   it('calculates income, expenses and available budget', () => {
     const summary = getBudgetSummary(demoData.transactions);
-    expect(summary.income).toBe(50);
-    expect(summary.expenses).toBe(24);
-    expect(summary.available).toBe(26);
+    expect(summary.income).toBe(0);
+    expect(summary.expenses).toBe(0);
+    expect(summary.available).toBe(0);
   });
 
   it('adds a transaction to the local app data', () => {

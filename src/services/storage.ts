@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { demoData } from '../data/demoData';
 import { AppData } from '../types';
 
-const STORAGE_KEY = 'paystation-app-data-v1';
+const STORAGE_KEY = 'paystation-app-data-v2';
 
 export async function loadAppData(): Promise<AppData> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY);
