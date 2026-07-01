@@ -12,6 +12,8 @@ export default function OpenAmountsScreen({ openAmounts, friends }: { openAmount
   const receivable = sumReceivables(openAmounts);
   const payable = sumPayables(openAmounts);
   const balance = getOpenBalance(openAmounts);
+  const receivables = openAmounts.filter(item => item.direction === 'receivable');
+  const payables = openAmounts.filter(item => item.direction === 'payable');
   return (
     <View style={styles.stack}>
       <Header title="Offene Beträge" subtitle="Aktuelle Schulden & Forderungen" />
@@ -29,10 +31,27 @@ export default function OpenAmountsScreen({ openAmounts, friends }: { openAmount
           </View>
         </View>
       </View>
-      <AppCard>
-        <Text style={styles.cardTitle}>Übersicht</Text>
-        {openAmounts.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
-      </AppCard>
+      {openAmounts.length === 0 ? (
+        <AppCard>
+          <Text style={styles.emptyTitle}>Keine offenen Beträge</Text>
+          <Text style={styles.emptyText}>Aktuell ist alles beglichen – niemand schuldet dir etwas und du schuldest niemandem etwas.</Text>
+        </AppCard>
+      ) : (
+        <>
+          <AppCard>
+            <Text style={styles.cardTitle}>Du bekommst</Text>
+            {receivables.length === 0
+              ? <Text style={styles.sectionEmpty}>Keine offenen Forderungen</Text>
+              : receivables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
+          </AppCard>
+          <AppCard>
+            <Text style={styles.cardTitle}>Du schuldest</Text>
+            {payables.length === 0
+              ? <Text style={styles.sectionEmpty}>Keine offenen Schulden</Text>
+              : payables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
+          </AppCard>
+        </>
+      )}
     </View>
   );
 }
@@ -46,5 +65,8 @@ const styles = StyleSheet.create({
   saldoRow: { flexDirection: 'row', gap: 12, marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.25)', paddingTop: 14 },
   saldoCol: { flex: 1 },
   saldoColLabel: { color: '#E4F5EC', fontWeight: '700', marginBottom: 4 },
-  saldoColValue: { color: 'white', fontSize: 16, fontWeight: '900' }
+  saldoColValue: { color: 'white', fontSize: 16, fontWeight: '900' },
+  emptyTitle: { color: colors.navy, fontSize: 18, fontWeight: '900', marginBottom: 6 },
+  emptyText: { color: colors.muted, fontWeight: '600', lineHeight: 20 },
+  sectionEmpty: { color: colors.muted, fontWeight: '600', paddingVertical: 8 }
 });
