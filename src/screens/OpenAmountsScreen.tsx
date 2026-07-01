@@ -7,7 +7,7 @@ import { colors } from '../theme';
 import { chf } from '../utils/format';
 import { getOpenBalance, sumPayables, sumReceivables } from '../utils/openAmounts';
 
-export default function OpenAmountsScreen({ openAmounts, friends }: { openAmounts: OpenAmount[]; friends: Friend[] }) {
+export default function OpenAmountsScreen({ openAmounts, friends, onMarkPaid }: { openAmounts: OpenAmount[]; friends: Friend[]; onMarkPaid?: (id: string) => void }) {
   const friendName = (id: string) => friends.find(friend => friend.id === id)?.name ?? 'Unbekannt';
   const receivable = sumReceivables(openAmounts);
   const payable = sumPayables(openAmounts);
@@ -42,13 +42,13 @@ export default function OpenAmountsScreen({ openAmounts, friends }: { openAmount
             <Text style={styles.cardTitle}>Du bekommst</Text>
             {receivables.length === 0
               ? <Text style={styles.sectionEmpty}>Keine offenen Forderungen</Text>
-              : receivables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
+              : receivables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} onMarkPaid={onMarkPaid ? () => onMarkPaid(item.id) : undefined} />)}
           </AppCard>
           <AppCard>
             <Text style={styles.cardTitle}>Du schuldest</Text>
             {payables.length === 0
               ? <Text style={styles.sectionEmpty}>Keine offenen Schulden</Text>
-              : payables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
+              : payables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} onMarkPaid={onMarkPaid ? () => onMarkPaid(item.id) : undefined} />)}
           </AppCard>
         </>
       )}
