@@ -6,5 +6,13 @@ export const demoData: AppData = {
     name: 'Demo User',
     email: 'demo@paystation.local'
   },
-  transactions: []
+  friends: [
+    { id: 'friend-luca', name: 'Luca' },
+    { id: 'friend-mia', name: 'Mia' },
+    { id: 'friend-sophie', name: 'Sophie' },
+    { id: 'friend-noah', name: 'Noah' }
+  ],
+  transactions: [],
+  sharedBills: [],
+  openAmounts: []
 };

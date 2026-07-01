@@ -44,7 +44,10 @@ export interface Transaction {
 
 export interface AppData {
   user: User;
+  friends: Friend[];
   transactions: Transaction[];
+  sharedBills: SharedBill[];
+  openAmounts: OpenAmount[];
 }
 
 export interface BudgetSummary {

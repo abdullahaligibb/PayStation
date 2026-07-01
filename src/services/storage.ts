@@ -11,7 +11,7 @@ export async function loadAppData(): Promise<AppData> {
     return demoData;
   }
   try {
-    return JSON.parse(raw) as AppData;
+    return normalizeAppData(JSON.parse(raw) as Partial<AppData>);
   } catch {
     await saveAppData(demoData);
     return demoData;
@@ -25,4 +25,14 @@ export async function saveAppData(data: AppData): Promise<void> {
 export async function resetDemoData(): Promise<AppData> {
   await saveAppData(demoData);
   return demoData;
+}
+
+function normalizeAppData(data: Partial<AppData>): AppData {
+  return {
+    user: data.user ?? demoData.user,
+    friends: data.friends ?? demoData.friends,
+    transactions: data.transactions ?? [],
+    sharedBills: data.sharedBills ?? [],
+    openAmounts: data.openAmounts ?? []
+  };
 }
