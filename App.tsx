@@ -9,8 +9,9 @@ import OpenAmountsScreen from './src/screens/OpenAmountsScreen';
 import TransactionScreen from './src/screens/TransactionScreen';
 import { loadAppData, saveAppData } from './src/services/storage';
 import { colors } from './src/theme';
-import { AppData, BudgetSummary, ScreenKey, Transaction } from './src/types';
+import { AppData, BudgetSummary, OpenAmount, ScreenKey, Transaction } from './src/types';
 import { getBudgetSummary, upsertTransaction } from './src/utils/calculations';
+import { chf } from './src/utils/format';
 
 export default function App() {
   const [data, setData] = useState<AppData | null>(null);
@@ -26,7 +27,7 @@ export default function App() {
     if (data) saveAppData(data);
   }, [data]);
 
-  const summary = useMemo(() => (data ? getBudgetSummary(data.transactions) : null), [data]);
+  const summary = useMemo(() => (data ? getBudgetSummary(data.transactions, data.openAmounts) : null), [data]);
 
   if (!data || !summary) {
     return (
@@ -55,6 +56,7 @@ export default function App() {
               <ScrollView style={styles.main} contentContainerStyle={styles.tabletContent}>
                 <ScreenContent screen={screen} data={data} summary={summary} onNavigate={setScreen} onSaveTransaction={saveTransaction} />
               </ScrollView>
+              <QuickPanel data={data} summary={summary} onNavigate={setScreen} />
             </View>
           ) : (
             <>
@@ -125,6 +127,43 @@ function BottomTabs({ current, onNavigate }: { current: ScreenKey; onNavigate: (
   );
 }
 
+function QuickPanel({ data, summary, onNavigate }: { data: AppData; summary: BudgetSummary; onNavigate: (screen: ScreenKey) => void }) {
+  const openAmounts = data.openAmounts.filter(item => item.status === 'open').slice(0, 3);
+
+  return (
+    <View style={styles.quickPanel}>
+      <Text style={styles.quickTitle}>Schnellzugriff</Text>
+      <TouchableOpacity style={styles.quickButton} onPress={() => onNavigate('capture')}>
+        <Text style={styles.quickButtonText}>Transaktion erfassen</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.quickButtonSecondary} onPress={() => onNavigate('open')}>
+        <Text style={styles.quickButtonSecondaryText}>Offene Beträge</Text>
+      </TouchableOpacity>
+      <View style={styles.quickSummary}>
+        <Text style={styles.quickLabel}>Du bekommst</Text>
+        <Text style={styles.quickPositive}>{chf(summary.receivable)}</Text>
+        <Text style={styles.quickLabel}>Du schuldest</Text>
+        <Text style={styles.quickNegative}>{chf(summary.payable)}</Text>
+      </View>
+      <Text style={styles.quickTitle}>Aktuell offen</Text>
+      {openAmounts.length ? openAmounts.map(item => <QuickOpenAmount key={item.id} item={item} data={data} />) : <Text style={styles.quickEmpty}>Keine offenen Beträge.</Text>}
+    </View>
+  );
+}
+
+function QuickOpenAmount({ item, data }: { item: OpenAmount; data: AppData }) {
+  const friend = data.friends.find(person => person.id === item.friendId);
+  const amountStyle = item.direction === 'receivable' ? styles.quickPositiveSmall : styles.quickNegativeSmall;
+
+  return (
+    <View style={styles.quickOpenItem}>
+      <Text style={styles.quickOpenName}>{friend?.name ?? 'Unbekannt'}</Text>
+      <Text style={styles.quickOpenReason}>{item.reason}</Text>
+      <Text style={amountStyle}>{item.direction === 'receivable' ? '+' : '-'} {chf(item.amount)}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
@@ -143,6 +182,22 @@ const styles = StyleSheet.create({
   main: { flex: 1 },
   content: { padding: 16, paddingBottom: 96, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center' },
   tabletContent: { padding: 24, gap: 16, maxWidth: 840, width: '100%', alignSelf: 'center' },
+  quickPanel: { width: 280, backgroundColor: 'white', borderLeftWidth: 1, borderLeftColor: colors.border, padding: 18, gap: 12 },
+  quickTitle: { color: colors.navy, fontSize: 17, fontWeight: '900', marginTop: 4 },
+  quickButton: { backgroundColor: colors.navy, borderRadius: 8, padding: 13, alignItems: 'center' },
+  quickButtonText: { color: 'white', fontWeight: '900' },
+  quickButtonSecondary: { backgroundColor: '#E8F5F8', borderRadius: 8, padding: 13, alignItems: 'center', borderWidth: 1, borderColor: '#C7E7EF' },
+  quickButtonSecondaryText: { color: colors.navy, fontWeight: '900' },
+  quickSummary: { backgroundColor: colors.background, borderRadius: 8, padding: 14, gap: 4 },
+  quickLabel: { color: colors.muted, fontWeight: '700' },
+  quickPositive: { color: colors.green, fontSize: 21, fontWeight: '900' },
+  quickNegative: { color: colors.orange, fontSize: 21, fontWeight: '900' },
+  quickEmpty: { color: colors.muted, fontWeight: '700' },
+  quickOpenItem: { borderBottomWidth: 1, borderBottomColor: '#EDF2F6', paddingBottom: 10, gap: 2 },
+  quickOpenName: { color: colors.text, fontWeight: '900' },
+  quickOpenReason: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  quickPositiveSmall: { color: colors.green, fontWeight: '900' },
+  quickNegativeSmall: { color: colors.orange, fontWeight: '900' },
   tabs: { flexDirection: 'row', gap: 10, padding: 12, paddingBottom: 18, backgroundColor: 'white', borderTopWidth: 1, borderTopColor: colors.border },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 8, backgroundColor: '#E8EEF4' },
   activeTab: { backgroundColor: colors.navy },
