@@ -1,6 +1,12 @@
 export type TransactionType = 'income' | 'expense';
 export type ScreenKey = 'home' | 'capture' | 'open';
 
+export interface CaptureDraft {
+  type: TransactionType;
+  category?: string;
+  description?: string;
+}
+
 export interface User {
   id: string;
   name: string;

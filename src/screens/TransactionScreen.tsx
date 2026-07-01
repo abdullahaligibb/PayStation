@@ -3,15 +3,25 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
-import { Transaction, TransactionType } from '../types';
+import { CaptureDraft, Transaction, TransactionType } from '../types';
 import { colors } from '../theme';
 import { createId } from '../utils/calculations';
 
-export default function TransactionScreen({ transaction, onSave, onCancel }: { transaction?: Transaction; onSave: (transaction: Transaction) => void; onCancel: () => void }) {
-  const [type, setType] = useState<TransactionType>(transaction?.type ?? 'expense');
+export default function TransactionScreen({
+  transaction,
+  initialDraft,
+  onSave,
+  onCancel
+}: {
+  transaction?: Transaction;
+  initialDraft?: CaptureDraft;
+  onSave: (transaction: Transaction) => void;
+  onCancel: () => void;
+}) {
+  const [type, setType] = useState<TransactionType>(transaction?.type ?? initialDraft?.type ?? 'expense');
   const [amount, setAmount] = useState(transaction ? String(transaction.amount) : '');
-  const [category, setCategory] = useState(transaction?.category ?? '');
-  const [description, setDescription] = useState(transaction?.description ?? '');
+  const [category, setCategory] = useState(transaction?.category ?? initialDraft?.category ?? '');
+  const [description, setDescription] = useState(transaction?.description ?? initialDraft?.description ?? '');
   const [error, setError] = useState('');
 
   const save = () => {
