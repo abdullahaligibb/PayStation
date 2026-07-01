@@ -11,6 +11,12 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  preferences: UserPreferences;
+}
+
+export interface UserPreferences {
+  locationSharingEnabled: boolean;
+  notificationsEnabled: boolean;
 }
 
 export interface Friend {

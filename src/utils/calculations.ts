@@ -108,6 +108,19 @@ export function updateUserProfile(data: AppData, profile: { name: string; email:
   };
 }
 
+export function updateUserPreferences(data: AppData, preferences: Partial<AppData['user']['preferences']>): AppData {
+  return {
+    ...data,
+    user: {
+      ...data.user,
+      preferences: {
+        ...data.user.preferences,
+        ...preferences
+      }
+    }
+  };
+}
+
 export function deleteTransaction(data: AppData, transactionId: string): AppData {
   return {
     ...data,
