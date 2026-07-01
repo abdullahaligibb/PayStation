@@ -19,11 +19,12 @@ export default function OpenAmountsScreen({ openAmounts, friends, onMarkPaid }: 
       ]
     );
   };
-  const receivable = sumReceivables(openAmounts);
-  const payable = sumPayables(openAmounts);
-  const balance = getOpenBalance(openAmounts);
-  const receivables = openAmounts.filter(item => item.direction === 'receivable');
-  const payables = openAmounts.filter(item => item.direction === 'payable');
+  const openItems = openAmounts.filter(item => item.status === 'open');
+  const receivable = sumReceivables(openItems);
+  const payable = sumPayables(openItems);
+  const balance = getOpenBalance(openItems);
+  const receivables = openItems.filter(item => item.direction === 'receivable');
+  const payables = openItems.filter(item => item.direction === 'payable');
   return (
     <View style={styles.stack}>
       <Header title="Offene Beträge" subtitle="Aktuelle Schulden & Forderungen" />
@@ -41,7 +42,7 @@ export default function OpenAmountsScreen({ openAmounts, friends, onMarkPaid }: 
           </View>
         </View>
       </View>
-      {openAmounts.length === 0 ? (
+      {openItems.length === 0 ? (
         <AppCard>
           <Text style={styles.emptyTitle}>Keine offenen Beträge</Text>
           <Text style={styles.emptyText}>Aktuell ist alles beglichen – niemand schuldet dir etwas und du schuldest niemandem etwas.</Text>
