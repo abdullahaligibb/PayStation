@@ -1,5 +1,5 @@
 export type TransactionType = 'income' | 'expense';
-export type ScreenKey = 'home' | 'budget' | 'profile' | 'capture' | 'open';
+export type ScreenKey = 'home' | 'budget' | 'profile' | 'capture' | 'open' | 'qr';
 
 export interface CaptureDraft {
   type: TransactionType;
