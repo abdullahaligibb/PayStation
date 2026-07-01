@@ -9,13 +9,14 @@ import OpenAmountsScreen from './src/screens/OpenAmountsScreen';
 import TransactionScreen from './src/screens/TransactionScreen';
 import { loadAppData, saveAppData } from './src/services/storage';
 import { colors } from './src/theme';
-import { AppData, BudgetSummary, OpenAmount, ScreenKey, Transaction } from './src/types';
+import { AppData, BudgetSummary, CaptureDraft, OpenAmount, ScreenKey, Transaction } from './src/types';
 import { getBudgetSummary, upsertTransaction } from './src/utils/calculations';
 import { chf } from './src/utils/format';
 
 export default function App() {
   const [data, setData] = useState<AppData | null>(null);
   const [screen, setScreen] = useState<ScreenKey>('home');
+  const [captureDraft, setCaptureDraft] = useState<CaptureDraft | null>(null);
   const { width, height } = useWindowDimensions();
   const isTabletLayout = width >= 900 && width > height;
 
@@ -42,6 +43,24 @@ export default function App() {
 
   const saveTransaction = (transaction: Transaction) => {
     setData(upsertTransaction(data, transaction));
+    setCaptureDraft(null);
+    setScreen('home');
+  };
+
+  const navigateTo = (nextScreen: ScreenKey) => {
+    if (nextScreen !== 'capture') {
+      setCaptureDraft(null);
+    }
+    setScreen(nextScreen);
+  };
+
+  const startCapture = (draft: CaptureDraft) => {
+    setCaptureDraft(draft);
+    setScreen('capture');
+  };
+
+  const cancelCapture = () => {
+    setCaptureDraft(null);
     setScreen('home');
   };
 
@@ -52,11 +71,20 @@ export default function App() {
           <StatusBar style="light" />
           {isTabletLayout ? (
             <View style={styles.tabletShell}>
-              <Sidebar current={screen} onNavigate={setScreen} />
+              <Sidebar current={screen} onNavigate={navigateTo} />
               <ScrollView style={styles.main} contentContainerStyle={styles.tabletContent}>
-                <ScreenContent screen={screen} data={data} summary={summary} onNavigate={setScreen} onSaveTransaction={saveTransaction} />
+                <ScreenContent
+                  screen={screen}
+                  data={data}
+                  summary={summary}
+                  captureDraft={captureDraft}
+                  onNavigate={navigateTo}
+                  onStartCapture={startCapture}
+                  onCancelCapture={cancelCapture}
+                  onSaveTransaction={saveTransaction}
+                />
               </ScrollView>
-              <QuickPanel data={data} summary={summary} onNavigate={setScreen} />
+              <QuickPanel data={data} summary={summary} onNavigate={navigateTo} />
             </View>
           ) : (
             <>
@@ -64,9 +92,18 @@ export default function App() {
                 <Text style={styles.brand}>PayStation</Text>
               </View>
               <ScrollView style={styles.main} contentContainerStyle={styles.content}>
-                <ScreenContent screen={screen} data={data} summary={summary} onNavigate={setScreen} onSaveTransaction={saveTransaction} />
+                <ScreenContent
+                  screen={screen}
+                  data={data}
+                  summary={summary}
+                  captureDraft={captureDraft}
+                  onNavigate={navigateTo}
+                  onStartCapture={startCapture}
+                  onCancelCapture={cancelCapture}
+                  onSaveTransaction={saveTransaction}
+                />
               </ScrollView>
-              <BottomTabs current={screen} onNavigate={setScreen} />
+              <BottomTabs current={screen} onNavigate={navigateTo} />
             </>
           )}
         </SafeAreaView>
@@ -79,24 +116,30 @@ function ScreenContent({
   screen,
   data,
   summary,
+  captureDraft,
   onNavigate,
+  onStartCapture,
+  onCancelCapture,
   onSaveTransaction
 }: {
   screen: ScreenKey;
   data: AppData;
   summary: BudgetSummary;
+  captureDraft: CaptureDraft | null;
   onNavigate: (screen: ScreenKey) => void;
+  onStartCapture: (draft: CaptureDraft) => void;
+  onCancelCapture: () => void;
   onSaveTransaction: (transaction: Transaction) => void;
 }) {
   if (screen === 'home') {
-    return <HomeScreen data={data} summary={summary} navigate={onNavigate} />;
+    return <HomeScreen data={data} summary={summary} navigate={onNavigate} startCapture={onStartCapture} />;
   }
 
   if (screen === 'open') {
     return <OpenAmountsScreen openAmounts={data.openAmounts} friends={data.friends} />;
   }
 
-  return <TransactionScreen onSave={onSaveTransaction} onCancel={() => onNavigate('home')} />;
+  return <TransactionScreen initialDraft={captureDraft ?? undefined} onSave={onSaveTransaction} onCancel={onCancelCapture} />;
 }
 
 function Sidebar({ current, onNavigate }: { current: ScreenKey; onNavigate: (screen: ScreenKey) => void }) {
