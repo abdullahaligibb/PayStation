@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoData } from '../src/data/demoData';
-import { createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, markOpenAmountPaid, splitBill, upsertTransaction } from '../src/utils/calculations';
+import { createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal, markOpenAmountPaid, splitBill, upsertTransaction } from '../src/utils/calculations';
 import { Transaction } from '../src/types';
 
 describe('PayStation base calculations', () => {
@@ -237,5 +237,54 @@ describe('PayStation base calculations', () => {
     expect(progress[1]).toMatchObject({ label: 'Transport', amount: 40, transactionCount: 1 });
     expect(progress[0].percentage).toBeCloseTo(100 / 140);
     expect(progress[1].percentage).toBeCloseTo(40 / 140);
+  });
+
+  it('builds a savings goal suggestion from budget data', () => {
+    const summary = getBudgetSummary([
+      {
+        id: 'tx-income',
+        type: 'income',
+        amount: 1000,
+        category: 'Lohn',
+        description: 'Lohn',
+        date: '2026-07-01T09:00:00.000Z'
+      },
+      {
+        id: 'tx-expense',
+        type: 'expense',
+        amount: 400,
+        category: 'Wohnen',
+        description: 'Miete',
+        date: '2026-07-02T09:00:00.000Z'
+      }
+    ]);
+
+    const monthly = getMonthlyBudgetSnapshot([
+      {
+        id: 'tx-income',
+        type: 'income',
+        amount: 1000,
+        category: 'Lohn',
+        description: 'Lohn',
+        date: '2026-07-01T09:00:00.000Z'
+      },
+      {
+        id: 'tx-expense',
+        type: 'expense',
+        amount: 400,
+        category: 'Wohnen',
+        description: 'Miete',
+        date: '2026-07-02T09:00:00.000Z'
+      }
+    ], new Date('2026-07-15T12:00:00.000Z'));
+
+    const goal = getSuggestedSavingsGoal(summary, monthly);
+
+    expect(goal.title).toBe('Notfallpuffer');
+    expect(goal.targetAmount).toBe(500);
+    expect(goal.savedAmount).toBe(600);
+    expect(goal.remainingAmount).toBe(0);
+    expect(goal.monthlyContribution).toBe(600);
+    expect(goal.progress).toBe(1);
   });
 });

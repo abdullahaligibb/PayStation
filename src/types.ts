@@ -1,5 +1,5 @@
 export type TransactionType = 'income' | 'expense';
-export type ScreenKey = 'home' | 'budget' | 'capture' | 'open';
+export type ScreenKey = 'home' | 'budget' | 'profile' | 'capture' | 'open';
 
 export interface CaptureDraft {
   type: TransactionType;
@@ -78,4 +78,13 @@ export interface CategoryProgressItem {
   amount: number;
   percentage: number;
   transactionCount: number;
+}
+
+export interface SavingsGoalCardData {
+  title: string;
+  targetAmount: number;
+  savedAmount: number;
+  remainingAmount: number;
+  monthlyContribution: number;
+  progress: number;
 }
