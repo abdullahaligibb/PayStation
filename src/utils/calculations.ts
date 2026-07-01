@@ -1,4 +1,4 @@
-import { AppData, BudgetSummary, OpenAmount, Transaction } from '../types';
+import { AppData, BudgetSummary, CategoryProgressItem, MonthlyBudgetSnapshot, OpenAmount, Transaction } from '../types';
 
 export function createId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -23,6 +23,51 @@ export function getBudgetSummary(transactions: Transaction[], openAmounts: OpenA
     payable,
     openBalance: receivable - payable
   };
+}
+
+export function getMonthlyBudgetSnapshot(transactions: Transaction[], referenceDate = new Date()): MonthlyBudgetSnapshot {
+  const monthlyTransactions = getTransactionsForMonth(transactions, referenceDate);
+  const income = monthlyTransactions.filter(item => item.type === 'income').reduce((sum, item) => sum + item.amount, 0);
+  const expenses = monthlyTransactions.filter(item => item.type === 'expense').reduce((sum, item) => sum + item.amount, 0);
+  const categoryCount = new Set(monthlyTransactions.filter(item => item.type === 'expense').map(item => item.category.trim() || 'Ohne Kategorie')).size;
+
+  return {
+    income,
+    expenses,
+    balance: income - expenses,
+    transactionCount: monthlyTransactions.length,
+    categoryCount
+  };
+}
+
+export function getCategoryExpenseProgress(transactions: Transaction[], referenceDate = new Date()): CategoryProgressItem[] {
+  const monthlyExpenses = getTransactionsForMonth(transactions, referenceDate).filter(item => item.type === 'expense');
+  const totalExpenses = monthlyExpenses.reduce((sum, item) => sum + item.amount, 0);
+
+  if (!totalExpenses) {
+    return [];
+  }
+
+  const grouped = new Map<string, { amount: number; transactionCount: number }>();
+
+  for (const item of monthlyExpenses) {
+    const key = item.category.trim() || 'Ohne Kategorie';
+    const current = grouped.get(key) ?? { amount: 0, transactionCount: 0 };
+
+    grouped.set(key, {
+      amount: current.amount + item.amount,
+      transactionCount: current.transactionCount + 1
+    });
+  }
+
+  return [...grouped.entries()]
+    .map(([label, value]) => ({
+      label,
+      amount: value.amount,
+      percentage: value.amount / totalExpenses,
+      transactionCount: value.transactionCount
+    }))
+    .sort((left, right) => right.amount - left.amount);
 }
 
 export function upsertTransaction(data: AppData, transaction: Transaction): AppData {
@@ -122,4 +167,14 @@ export function markOpenAmountPaid(data: AppData, openAmountId: string): AppData
       ? { ...item, status: 'paid', paidAt: new Date().toISOString() }
       : item)
   };
+}
+
+function getTransactionsForMonth(transactions: Transaction[], referenceDate: Date): Transaction[] {
+  const year = referenceDate.getFullYear();
+  const month = referenceDate.getMonth();
+
+  return transactions.filter(item => {
+    const current = new Date(item.date);
+    return current.getFullYear() === year && current.getMonth() === month;
+  });
 }

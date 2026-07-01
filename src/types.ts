@@ -1,5 +1,5 @@
 export type TransactionType = 'income' | 'expense';
-export type ScreenKey = 'home' | 'capture' | 'open';
+export type ScreenKey = 'home' | 'budget' | 'capture' | 'open';
 
 export interface CaptureDraft {
   type: TransactionType;
@@ -63,4 +63,19 @@ export interface BudgetSummary {
   receivable: number;
   payable: number;
   openBalance: number;
+}
+
+export interface MonthlyBudgetSnapshot {
+  income: number;
+  expenses: number;
+  balance: number;
+  transactionCount: number;
+  categoryCount: number;
+}
+
+export interface CategoryProgressItem {
+  label: string;
+  amount: number;
+  percentage: number;
+  transactionCount: number;
 }
