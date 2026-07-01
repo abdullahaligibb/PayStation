@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoData } from '../src/data/demoData';
-import { createSharedBill, getBudgetSummary, splitBill, upsertTransaction } from '../src/utils/calculations';
+import { createSharedBill, deleteTransaction, getBudgetSummary, markOpenAmountPaid, splitBill, upsertTransaction } from '../src/utils/calculations';
 import { Transaction } from '../src/types';
 
 describe('PayStation base calculations', () => {
@@ -24,6 +24,40 @@ describe('PayStation base calculations', () => {
     const next = upsertTransaction(demoData, tx);
     expect(next.transactions[0]).toEqual(tx);
     expect(next.transactions).toHaveLength(demoData.transactions.length + 1);
+  });
+
+  it('updates an existing transaction', () => {
+    const original: Transaction = {
+      id: 'tx-existing',
+      type: 'expense',
+      amount: 12,
+      category: 'Freizeit',
+      description: 'Kino',
+      date: new Date().toISOString()
+    };
+    const withTransaction = upsertTransaction(demoData, original);
+    const updated = { ...original, amount: 18, category: 'Essen & Trinken', description: 'Pizza' };
+
+    const next = upsertTransaction(withTransaction, updated);
+
+    expect(next.transactions).toHaveLength(1);
+    expect(next.transactions[0]).toEqual(updated);
+  });
+
+  it('deletes a transaction from the local app data', () => {
+    const tx: Transaction = {
+      id: 'tx-delete',
+      type: 'expense',
+      amount: 12,
+      category: 'Freizeit',
+      description: 'Test',
+      date: new Date().toISOString()
+    };
+    const withTransaction = upsertTransaction(demoData, tx);
+
+    const next = deleteTransaction(withTransaction, tx.id);
+
+    expect(next.transactions).toHaveLength(0);
   });
 
   it('splits a bill evenly between participants', () => {
@@ -67,5 +101,32 @@ describe('PayStation base calculations', () => {
     expect(next.openAmounts).toHaveLength(1);
     expect(next.openAmounts[0].direction).toBe('payable');
     expect(next.openAmounts[0].friendId).toBe(demoData.friends[0].id);
+  });
+
+  it('marks an open amount as paid', () => {
+    const withOpenAmount = createSharedBill(demoData, {
+      totalAmount: 20,
+      description: 'Kino',
+      payerId: demoData.friends[0].id,
+      participantIds: [demoData.user.id, demoData.friends[0].id]
+    });
+
+    const next = markOpenAmountPaid(withOpenAmount, withOpenAmount.openAmounts[0].id);
+
+    expect(next.openAmounts[0].status).toBe('paid');
+    expect(next.openAmounts[0].paidAt).toBeDefined();
+  });
+
+  it('keeps open amounts unchanged when paid id is unknown', () => {
+    const withOpenAmount = createSharedBill(demoData, {
+      totalAmount: 20,
+      description: 'Kino',
+      payerId: demoData.friends[0].id,
+      participantIds: [demoData.user.id, demoData.friends[0].id]
+    });
+
+    const next = markOpenAmountPaid(withOpenAmount, 'unknown-id');
+
+    expect(next.openAmounts).toEqual(withOpenAmount.openAmounts);
   });
 });
