@@ -9,6 +9,9 @@ describe('PayStation base calculations', () => {
     expect(summary.income).toBe(0);
     expect(summary.expenses).toBe(0);
     expect(summary.available).toBe(0);
+    expect(summary.receivable).toBe(0);
+    expect(summary.payable).toBe(0);
+    expect(summary.openBalance).toBe(0);
   });
 
   it('adds a transaction to the local app data', () => {
@@ -101,6 +104,22 @@ describe('PayStation base calculations', () => {
     expect(next.openAmounts).toHaveLength(1);
     expect(next.openAmounts[0].direction).toBe('payable');
     expect(next.openAmounts[0].friendId).toBe(demoData.friends[0].id);
+  });
+
+  it('includes open amounts in the budget summary', () => {
+    const withOpenAmount = createSharedBill(demoData, {
+      totalAmount: 20,
+      description: 'Kino',
+      payerId: demoData.friends[0].id,
+      participantIds: [demoData.user.id, demoData.friends[0].id]
+    });
+
+    const summary = getBudgetSummary(withOpenAmount.transactions, withOpenAmount.openAmounts);
+
+    expect(summary.receivable).toBe(0);
+    expect(summary.payable).toBe(10);
+    expect(summary.openBalance).toBe(-10);
+    expect(summary.available).toBe(-10);
   });
 
   it('marks an open amount as paid', () => {

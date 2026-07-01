@@ -54,4 +54,7 @@ export interface BudgetSummary {
   income: number;
   expenses: number;
   available: number;
+  receivable: number;
+  payable: number;
+  openBalance: number;
 }

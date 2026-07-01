@@ -4,14 +4,24 @@ export function createId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function getBudgetSummary(transactions: Transaction[]): BudgetSummary {
+export function getBudgetSummary(transactions: Transaction[], openAmounts: OpenAmount[] = []): BudgetSummary {
   const income = transactions.filter(item => item.type === 'income').reduce((sum, item) => sum + item.amount, 0);
   const expenses = transactions.filter(item => item.type === 'expense').reduce((sum, item) => sum + item.amount, 0);
+  const activeOpenAmounts = openAmounts.filter(item => item.status === 'open');
+  const receivable = activeOpenAmounts
+    .filter(item => item.direction === 'receivable')
+    .reduce((sum, item) => sum + item.amount, 0);
+  const payable = activeOpenAmounts
+    .filter(item => item.direction === 'payable')
+    .reduce((sum, item) => sum + item.amount, 0);
 
   return {
     income,
     expenses,
-    available: income - expenses
+    available: income - expenses - payable + receivable,
+    receivable,
+    payable,
+    openBalance: receivable - payable
   };
 }
 
