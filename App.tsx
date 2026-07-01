@@ -7,6 +7,7 @@ import { appScreens } from './src/navigation/screens';
 import BudgetScreen from './src/screens/BudgetScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import OpenAmountsScreen from './src/screens/OpenAmountsScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
 import TransactionScreen from './src/screens/TransactionScreen';
 import { loadAppData, saveAppData } from './src/services/storage';
 import { colors } from './src/theme';
@@ -138,6 +139,10 @@ function ScreenContent({
 
   if (screen === 'budget') {
     return <BudgetScreen data={data} summary={summary} navigate={onNavigate} />;
+  }
+
+  if (screen === 'profile') {
+    return <ProfileScreen />;
   }
 
   if (screen === 'open') {

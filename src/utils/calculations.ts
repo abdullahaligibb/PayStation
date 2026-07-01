@@ -1,4 +1,4 @@
-import { AppData, BudgetSummary, CategoryProgressItem, MonthlyBudgetSnapshot, OpenAmount, Transaction } from '../types';
+import { AppData, BudgetSummary, CategoryProgressItem, MonthlyBudgetSnapshot, OpenAmount, SavingsGoalCardData, Transaction } from '../types';
 
 export function createId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -68,6 +68,22 @@ export function getCategoryExpenseProgress(transactions: Transaction[], referenc
       transactionCount: value.transactionCount
     }))
     .sort((left, right) => right.amount - left.amount);
+}
+
+export function getSuggestedSavingsGoal(summary: BudgetSummary, monthly: MonthlyBudgetSnapshot): SavingsGoalCardData {
+  const targetAmount = Math.max(500, Math.ceil(Math.max(monthly.expenses, 300) / 250) * 250);
+  const savedAmount = Math.max(summary.available, 0);
+  const remainingAmount = Math.max(targetAmount - savedAmount, 0);
+  const monthlyContribution = Math.max(monthly.balance, 0);
+
+  return {
+    title: 'Notfallpuffer',
+    targetAmount,
+    savedAmount,
+    remainingAmount,
+    monthlyContribution,
+    progress: targetAmount > 0 ? Math.min(1, savedAmount / targetAmount) : 0
+  };
 }
 
 export function upsertTransaction(data: AppData, transaction: Transaction): AppData {
