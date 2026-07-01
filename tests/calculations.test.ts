@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoData } from '../src/data/demoData';
-import { createSharedBill, deleteTransaction, getBudgetSummary, markOpenAmountPaid, splitBill, upsertTransaction } from '../src/utils/calculations';
+import { createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, markOpenAmountPaid, splitBill, upsertTransaction } from '../src/utils/calculations';
 import { Transaction } from '../src/types';
 
 describe('PayStation base calculations', () => {
@@ -147,5 +147,95 @@ describe('PayStation base calculations', () => {
     const next = markOpenAmountPaid(withOpenAmount, 'unknown-id');
 
     expect(next.openAmounts).toEqual(withOpenAmount.openAmounts);
+  });
+
+  it('calculates monthly totals only for the selected month', () => {
+    const transactions: Transaction[] = [
+      {
+        id: 'tx-income-july',
+        type: 'income',
+        amount: 500,
+        category: 'Lohn',
+        description: 'Teilzeit',
+        date: '2026-07-02T09:00:00.000Z'
+      },
+      {
+        id: 'tx-expense-july',
+        type: 'expense',
+        amount: 120,
+        category: 'Essen',
+        description: 'Restaurant',
+        date: '2026-07-03T09:00:00.000Z'
+      },
+      {
+        id: 'tx-expense-june',
+        type: 'expense',
+        amount: 90,
+        category: 'Transport',
+        description: 'Zug',
+        date: '2026-06-28T09:00:00.000Z'
+      }
+    ];
+
+    const snapshot = getMonthlyBudgetSnapshot(transactions, new Date('2026-07-15T12:00:00.000Z'));
+
+    expect(snapshot.income).toBe(500);
+    expect(snapshot.expenses).toBe(120);
+    expect(snapshot.balance).toBe(380);
+    expect(snapshot.transactionCount).toBe(2);
+    expect(snapshot.categoryCount).toBe(1);
+  });
+
+  it('groups current month expenses by category and sorts them descending', () => {
+    const transactions: Transaction[] = [
+      {
+        id: 'tx-1',
+        type: 'expense',
+        amount: 80,
+        category: 'Essen',
+        description: 'Lunch',
+        date: '2026-07-02T09:00:00.000Z'
+      },
+      {
+        id: 'tx-2',
+        type: 'expense',
+        amount: 40,
+        category: 'Transport',
+        description: 'Bus',
+        date: '2026-07-05T09:00:00.000Z'
+      },
+      {
+        id: 'tx-3',
+        type: 'expense',
+        amount: 20,
+        category: 'Essen',
+        description: 'Snack',
+        date: '2026-07-06T09:00:00.000Z'
+      },
+      {
+        id: 'tx-4',
+        type: 'income',
+        amount: 200,
+        category: 'Lohn',
+        description: 'Job',
+        date: '2026-07-01T09:00:00.000Z'
+      },
+      {
+        id: 'tx-5',
+        type: 'expense',
+        amount: 100,
+        category: 'Freizeit',
+        description: 'Kino',
+        date: '2026-06-29T09:00:00.000Z'
+      }
+    ];
+
+    const progress = getCategoryExpenseProgress(transactions, new Date('2026-07-15T12:00:00.000Z'));
+
+    expect(progress).toHaveLength(2);
+    expect(progress[0]).toMatchObject({ label: 'Essen', amount: 100, transactionCount: 2 });
+    expect(progress[1]).toMatchObject({ label: 'Transport', amount: 40, transactionCount: 1 });
+    expect(progress[0].percentage).toBeCloseTo(100 / 140);
+    expect(progress[1].percentage).toBeCloseTo(40 / 140);
   });
 });

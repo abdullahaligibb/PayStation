@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { appScreens } from './src/navigation/screens';
+import BudgetScreen from './src/screens/BudgetScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import OpenAmountsScreen from './src/screens/OpenAmountsScreen';
 import TransactionScreen from './src/screens/TransactionScreen';
@@ -133,6 +134,10 @@ function ScreenContent({
 }) {
   if (screen === 'home') {
     return <HomeScreen data={data} summary={summary} navigate={onNavigate} startCapture={onStartCapture} />;
+  }
+
+  if (screen === 'budget') {
+    return <BudgetScreen data={data} summary={summary} navigate={onNavigate} />;
   }
 
   if (screen === 'open') {
