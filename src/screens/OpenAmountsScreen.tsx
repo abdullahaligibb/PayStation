@@ -1,12 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
-import OpenAmountItem, { OpenAmount } from '../components/OpenAmountItem';
+import OpenAmountItem from '../components/OpenAmountItem';
+import { Friend, OpenAmount } from '../types';
 import { colors } from '../theme';
 import { chf } from '../utils/format';
 import { sumReceivables } from '../utils/openAmounts';
 
-export default function OpenAmountsScreen({ openAmounts }: { openAmounts: OpenAmount[] }) {
+export default function OpenAmountsScreen({ openAmounts, friends }: { openAmounts: OpenAmount[]; friends: Friend[] }) {
+  const friendName = (id: string) => friends.find(friend => friend.id === id)?.name ?? 'Unbekannt';
   const receivable = sumReceivables(openAmounts);
   return (
     <View style={styles.stack}>
@@ -17,7 +19,7 @@ export default function OpenAmountsScreen({ openAmounts }: { openAmounts: OpenAm
       </AppCard>
       <AppCard>
         <Text style={styles.cardTitle}>Übersicht</Text>
-        {openAmounts.map(item => <OpenAmountItem key={item.id} item={item} />)}
+        {openAmounts.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
       </AppCard>
     </View>
   );

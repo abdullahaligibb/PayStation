@@ -1,4 +1,4 @@
-import { OpenAmount } from '../components/OpenAmountItem';
+import { OpenAmount } from '../types';
 
 export function sumReceivables(openAmounts: OpenAmount[]): number {
   return openAmounts
