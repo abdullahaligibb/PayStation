@@ -8,6 +8,7 @@ import BudgetScreen from './src/screens/BudgetScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import OpenAmountsScreen from './src/screens/OpenAmountsScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import QRPayScreen from './src/screens/QRPayScreen';
 import TransactionScreen from './src/screens/TransactionScreen';
 import { loadAppData, saveAppData } from './src/services/storage';
 import { colors } from './src/theme';
@@ -163,6 +164,10 @@ function ScreenContent({
 
   if (screen === 'open') {
     return <OpenAmountsScreen openAmounts={data.openAmounts} friends={data.friends} />;
+  }
+
+  if (screen === 'qr') {
+    return <QRPayScreen openAmounts={data.openAmounts} friends={data.friends} />;
   }
 
   return <TransactionScreen initialDraft={captureDraft ?? undefined} onSave={onSaveTransaction} onCancel={onCancelCapture} />;

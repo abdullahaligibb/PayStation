@@ -5,5 +5,6 @@ export const appScreens: { key: ScreenKey; label: string }[] = [
   { key: 'budget', label: 'Budget' },
   { key: 'profile', label: 'Profil' },
   { key: 'capture', label: 'Erfassen' },
-  { key: 'open', label: 'Offen' }
+  { key: 'open', label: 'Offen' },
+  { key: 'qr', label: 'QR-Pay' }
 ];

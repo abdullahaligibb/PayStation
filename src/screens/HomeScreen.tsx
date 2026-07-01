@@ -23,7 +23,7 @@ export default function HomeScreen({
     <View style={styles.stack}>
       <Header title={`Hallo, ${data.user.name}`} subtitle={germanDate()} />
       <AmountCard
-        label="Verfügbares Budget"
+        label="Verfuegbares Budget"
         amount={summary.available}
         tone={summary.available >= 0 ? 'positive' : 'negative'}
         detailLabel="Offen"
@@ -51,7 +51,7 @@ export default function HomeScreen({
           />
           <QuickActionButton
             title="Offen"
-            subtitle="Schulden und Forderungen prüfen"
+            subtitle="Schulden und Forderungen pruefen"
             onPress={() => navigate('open')}
             tone="neutral"
           />
@@ -60,8 +60,8 @@ export default function HomeScreen({
       <AppCard>
         <Text style={styles.cardTitle}>Special Features</Text>
         <View style={styles.featureGrid}>
-          <FeatureButton title="Offene Beträge" subtitle="Forderungen und Schulden im Blick behalten" badge="Live" onPress={() => navigate('open')} />
-          <FeatureButton title="QR-Pay" subtitle="Zahlungslink und Code folgen im nächsten Schritt" badge="Bald" disabled onPress={() => {}} />
+          <FeatureButton title="Offene Betraege" subtitle="Forderungen und Schulden im Blick behalten" badge="Live" onPress={() => navigate('open')} />
+          <FeatureButton title="QR-Pay" subtitle="Offene Forderungen fuer eine Zahlung vorbereiten" badge="Neu" onPress={() => navigate('qr')} />
           <FeatureButton title="GruppenSplit" subtitle="Gemeinsame Ausgaben sauber vorbereiten" badge="Bald" disabled onPress={() => {}} />
         </View>
       </AppCard>
