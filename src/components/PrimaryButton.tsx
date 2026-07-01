@@ -1,19 +1,71 @@
 import { ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { colors } from '../theme';
+import { colors, radii, shadow } from '../theme';
 
-export default function PrimaryButton({ children, onPress, variant = 'primary' }: { children: ReactNode; onPress: () => void; variant?: 'primary' | 'secondary' | 'danger' }) {
+type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'success' | 'tonal';
+
+export default function PrimaryButton({ children, onPress, variant = 'primary' }: { children: ReactNode; onPress: () => void; variant?: ButtonVariant }) {
   return (
-    <TouchableOpacity style={[styles.button, variant === 'secondary' && styles.secondary, variant === 'danger' && styles.danger]} onPress={onPress}>
-      <Text style={[styles.text, variant === 'secondary' && styles.secondaryText]}>{children}</Text>
+    <TouchableOpacity
+      activeOpacity={0.88}
+      style={[
+        styles.button,
+        variant === 'primary' && styles.primary,
+        variant === 'secondary' && styles.secondary,
+        variant === 'danger' && styles.danger,
+        variant === 'ghost' && styles.ghost,
+        variant === 'success' && styles.success,
+        variant === 'tonal' && styles.tonal
+      ]}
+      onPress={onPress}
+    >
+      <Text
+        style={[
+          styles.text,
+          variant === 'secondary' && styles.secondaryText,
+          variant === 'ghost' && styles.ghostText,
+          variant === 'tonal' && styles.tonalText
+        ]}
+      >
+        {children}
+      </Text>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { backgroundColor: colors.navy, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 8, alignItems: 'center' },
-  secondary: { backgroundColor: '#EAF3F7' },
-  danger: { backgroundColor: colors.red },
+  button: {
+    paddingVertical: 15,
+    paddingHorizontal: 18,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    borderWidth: 1
+  },
+  primary: {
+    backgroundColor: colors.navy,
+    borderColor: colors.navy,
+    ...shadow
+  },
+  secondary: {
+    backgroundColor: colors.card,
+    borderColor: colors.borderStrong
+  },
+  danger: { backgroundColor: colors.red, borderColor: colors.red },
+  ghost: {
+    backgroundColor: 'transparent',
+    borderColor: colors.borderStrong
+  },
+  success: {
+    backgroundColor: colors.green,
+    borderColor: colors.green,
+    ...shadow
+  },
+  tonal: {
+    backgroundColor: colors.aqua,
+    borderColor: colors.teal
+  },
   text: { color: 'white', fontWeight: '800' },
-  secondaryText: { color: colors.navy }
+  secondaryText: { color: colors.navy },
+  ghostText: { color: colors.text },
+  tonalText: { color: colors.navy }
 });
