@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoData } from '../src/data/demoData';
-import { createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal, markOpenAmountPaid, splitBill, upsertTransaction } from '../src/utils/calculations';
+import { createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal, markOpenAmountPaid, splitBill, updateUserProfile, upsertTransaction } from '../src/utils/calculations';
 import { Transaction } from '../src/types';
 
 describe('PayStation base calculations', () => {
@@ -45,6 +45,17 @@ describe('PayStation base calculations', () => {
 
     expect(next.transactions).toHaveLength(1);
     expect(next.transactions[0]).toEqual(updated);
+  });
+
+  it('updates user profile data and normalizes email casing', () => {
+    const next = updateUserProfile(demoData, {
+      name: 'Gabriel Muster',
+      email: 'Gabriel@PayStation.CH'
+    });
+
+    expect(next.user.name).toBe('Gabriel Muster');
+    expect(next.user.email).toBe('gabriel@paystation.ch');
+    expect(next.transactions).toEqual(demoData.transactions);
   });
 
   it('deletes a transaction from the local app data', () => {

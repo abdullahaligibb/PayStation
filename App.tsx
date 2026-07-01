@@ -12,7 +12,7 @@ import TransactionScreen from './src/screens/TransactionScreen';
 import { loadAppData, saveAppData } from './src/services/storage';
 import { colors } from './src/theme';
 import { AppData, BudgetSummary, CaptureDraft, OpenAmount, ScreenKey, Transaction } from './src/types';
-import { getBudgetSummary, upsertTransaction } from './src/utils/calculations';
+import { getBudgetSummary, updateUserProfile, upsertTransaction } from './src/utils/calculations';
 import { chf } from './src/utils/format';
 
 export default function App() {
@@ -49,6 +49,10 @@ export default function App() {
     setScreen('home');
   };
 
+  const saveProfile = (profile: { name: string; email: string }) => {
+    setData(updateUserProfile(data, profile));
+  };
+
   const navigateTo = (nextScreen: ScreenKey) => {
     if (nextScreen !== 'capture') {
       setCaptureDraft(null);
@@ -83,6 +87,7 @@ export default function App() {
                   onNavigate={navigateTo}
                   onStartCapture={startCapture}
                   onCancelCapture={cancelCapture}
+                  onSaveProfile={saveProfile}
                   onSaveTransaction={saveTransaction}
                 />
               </ScrollView>
@@ -102,6 +107,7 @@ export default function App() {
                   onNavigate={navigateTo}
                   onStartCapture={startCapture}
                   onCancelCapture={cancelCapture}
+                  onSaveProfile={saveProfile}
                   onSaveTransaction={saveTransaction}
                 />
               </ScrollView>
@@ -122,6 +128,7 @@ function ScreenContent({
   onNavigate,
   onStartCapture,
   onCancelCapture,
+  onSaveProfile,
   onSaveTransaction
 }: {
   screen: ScreenKey;
@@ -131,6 +138,7 @@ function ScreenContent({
   onNavigate: (screen: ScreenKey) => void;
   onStartCapture: (draft: CaptureDraft) => void;
   onCancelCapture: () => void;
+  onSaveProfile: (profile: { name: string; email: string }) => void;
   onSaveTransaction: (transaction: Transaction) => void;
 }) {
   if (screen === 'home') {
@@ -142,7 +150,7 @@ function ScreenContent({
   }
 
   if (screen === 'profile') {
-    return <ProfileScreen />;
+    return <ProfileScreen user={data.user} onSave={onSaveProfile} />;
   }
 
   if (screen === 'open') {
