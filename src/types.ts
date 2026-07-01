@@ -7,6 +7,32 @@ export interface User {
   email: string;
 }
 
+export interface Friend {
+  id: string;
+  name: string;
+}
+
+export interface SharedBill {
+  id: string;
+  totalAmount: number;
+  description: string;
+  payerId: string;
+  participantIds: string[];
+  amountPerPerson: number;
+  date: string;
+}
+
+export interface OpenAmount {
+  id: string;
+  friendId: string;
+  direction: 'receivable' | 'payable';
+  amount: number;
+  reason: string;
+  status: 'open' | 'paid';
+  createdAt: string;
+  paidAt?: string;
+}
+
 export interface Transaction {
   id: string;
   type: TransactionType;
