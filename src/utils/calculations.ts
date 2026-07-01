@@ -97,6 +97,17 @@ export function upsertTransaction(data: AppData, transaction: Transaction): AppD
   };
 }
 
+export function updateUserProfile(data: AppData, profile: { name: string; email: string }): AppData {
+  return {
+    ...data,
+    user: {
+      ...data.user,
+      name: profile.name.trim(),
+      email: profile.email.trim().toLowerCase()
+    }
+  };
+}
+
 export function deleteTransaction(data: AppData, transactionId: string): AppData {
   return {
     ...data,
