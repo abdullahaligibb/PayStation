@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import OpenAmountItem from '../components/OpenAmountItem';
@@ -9,6 +9,16 @@ import { getOpenBalance, sumPayables, sumReceivables } from '../utils/openAmount
 
 export default function OpenAmountsScreen({ openAmounts, friends, onMarkPaid }: { openAmounts: OpenAmount[]; friends: Friend[]; onMarkPaid?: (id: string) => void }) {
   const friendName = (id: string) => friends.find(friend => friend.id === id)?.name ?? 'Unbekannt';
+  const confirmMarkPaid = (id: string) => {
+    Alert.alert(
+      'Als bezahlt markieren?',
+      'Möchtest du diesen offenen Betrag wirklich als bezahlt markieren?',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Bezahlt', onPress: () => onMarkPaid?.(id) }
+      ]
+    );
+  };
   const receivable = sumReceivables(openAmounts);
   const payable = sumPayables(openAmounts);
   const balance = getOpenBalance(openAmounts);
@@ -42,13 +52,13 @@ export default function OpenAmountsScreen({ openAmounts, friends, onMarkPaid }: 
             <Text style={styles.cardTitle}>Du bekommst</Text>
             {receivables.length === 0
               ? <Text style={styles.sectionEmpty}>Keine offenen Forderungen</Text>
-              : receivables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} onMarkPaid={onMarkPaid ? () => onMarkPaid(item.id) : undefined} />)}
+              : receivables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} onMarkPaid={onMarkPaid ? () => confirmMarkPaid(item.id) : undefined} />)}
           </AppCard>
           <AppCard>
             <Text style={styles.cardTitle}>Du schuldest</Text>
             {payables.length === 0
               ? <Text style={styles.sectionEmpty}>Keine offenen Schulden</Text>
-              : payables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} onMarkPaid={onMarkPaid ? () => onMarkPaid(item.id) : undefined} />)}
+              : payables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} onMarkPaid={onMarkPaid ? () => confirmMarkPaid(item.id) : undefined} />)}
           </AppCard>
         </>
       )}
