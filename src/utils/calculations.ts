@@ -16,9 +16,20 @@ export function getBudgetSummary(transactions: Transaction[]): BudgetSummary {
 }
 
 export function upsertTransaction(data: AppData, transaction: Transaction): AppData {
+  const exists = data.transactions.some(item => item.id === transaction.id);
+
   return {
     ...data,
-    transactions: [transaction, ...data.transactions]
+    transactions: exists
+      ? data.transactions.map(item => item.id === transaction.id ? transaction : item)
+      : [transaction, ...data.transactions]
+  };
+}
+
+export function deleteTransaction(data: AppData, transactionId: string): AppData {
+  return {
+    ...data,
+    transactions: data.transactions.filter(item => item.id !== transactionId)
   };
 }
 
@@ -92,4 +103,13 @@ function createOpenAmountsForBill(
     status: 'open',
     createdAt
   }];
+}
+
+export function markOpenAmountPaid(data: AppData, openAmountId: string): AppData {
+  return {
+    ...data,
+    openAmounts: data.openAmounts.map(item => item.id === openAmountId
+      ? { ...item, status: 'paid', paidAt: new Date().toISOString() }
+      : item)
+  };
 }
