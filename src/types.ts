@@ -1,5 +1,5 @@
 export type TransactionType = 'income' | 'expense';
-export type ScreenKey = 'home' | 'capture';
+export type ScreenKey = 'home' | 'capture' | 'open';
 
 export interface User {
   id: string;
