@@ -160,11 +160,9 @@ export default function App() {
     await updateRemoteLocation(session.user.id, position.coords.latitude, position.coords.longitude);
   };
 
-  const saveFriend = (friend: { name: string; email: string; phone: string }) => {
-    const nextData = addFriend(data, friend);
-    const added = nextData.friends !== data.friends;
-    setData(nextData);
-    return added;
+  const saveFriend = (friend: { name: string; email: string; phone: string; avatarUri?: string }) => {
+    setData(currentData => currentData ? addFriend(currentData, friend) : currentData);
+    return true;
   };
 
   const markAmountPaid = (openAmountId: string) => {
@@ -298,7 +296,7 @@ function ScreenContent({
   onSaveProfile: (profile: { name: string; email: string; phone: string; avatarUri?: string; showOnMap?: boolean }) => Promise<void>;
   onSaveMapConsent: (showOnMap: boolean) => void;
   onSavePreferences: (preferences: Partial<AppData['user']['preferences']>) => void;
-  onAddFriend: (friend: { name: string; email: string; phone: string }) => boolean;
+  onAddFriend: (friend: { name: string; email: string; phone: string; avatarUri?: string }) => boolean;
   onMarkOpenAmountPaid: (id: string) => void;
   onlineUserId: string;
   onLogout: () => void;
@@ -313,7 +311,7 @@ function ScreenContent({
   }
 
   if (screen === 'profile') {
-    return <ProfileScreen user={data.user} data={data} summary={summary} onSave={onSaveProfile} onSaveMapConsent={onSaveMapConsent} onSavePreferences={onSavePreferences} onLogout={onLogout} />;
+    return <ProfileScreen user={data.user} data={data} summary={summary} onSave={onSaveProfile} onSaveMapConsent={onSaveMapConsent} onLogout={onLogout} />;
   }
 
   if (screen === 'friends') {

@@ -1,5 +1,4 @@
 import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
@@ -21,14 +20,6 @@ const DEFAULT_REGION: Region = {
 const RADAR_RADIUS_METERS = 250;
 const notifiedDebtFriendIds = new Set<string>();
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true
-  })
-});
 
 export default function PayMapScreen({
   onlineUserId,
@@ -105,29 +96,9 @@ export default function PayMapScreen({
       return;
     }
 
-    const sendNotification = async () => {
-      const allowed = await ensureNotificationPermission();
-
-      if (!allowed) {
-        setNotificationStatus('Benachrichtigungen sind nicht erlaubt.');
-        return;
-      }
-
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: 'PayMap Radar',
-          body: `${friendLabel} ist ${nearest.distanceMeters}m entfernt und schuldet dir ${chf(nearest.receivableAmount)}.`,
-          data: { screen: 'paymap', friendId: nearest.friend.id }
-        },
-        trigger: null
-      });
-
-      lastNotificationKey.current = notificationKey;
-      notifiedDebtFriendIds.add(notificationKey);
-      setNotificationStatus(`Radar-Hinweis für ${friendLabel} gesendet.`);
-    };
-
-    sendNotification().catch(() => setNotificationStatus('Radar-Benachrichtigung konnte nicht gesendet werden.'));
+    lastNotificationKey.current = notificationKey;
+    notifiedDebtFriendIds.add(notificationKey);
+    setNotificationStatus(`${friendLabel} ist ${nearest.distanceMeters}m entfernt und schuldet dir ${chf(nearest.receivableAmount)}.`);
   }, [nearbyDebtFriends, radarActive]);
 
   const updateOwnLocation = async (showSuccess = true) => {
@@ -326,14 +297,6 @@ function toRadians(value: number) {
   return value * Math.PI / 180;
 }
 
-async function ensureNotificationPermission() {
-  const currentPermission = await Notifications.getPermissionsAsync();
-
-  if (currentPermission.granted) return true;
-
-  const requestedPermission = await Notifications.requestPermissionsAsync();
-  return requestedPermission.granted;
-}
 
 const styles = StyleSheet.create({
   stack: { gap: 16 },

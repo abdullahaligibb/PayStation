@@ -15,7 +15,6 @@ export default function ProfileScreen({
   summary,
   onSave,
   onSaveMapConsent,
-  onSavePreferences,
   onLogout
 }: {
   user: User;
@@ -23,7 +22,6 @@ export default function ProfileScreen({
   summary: BudgetSummary;
   onSave: (profile: { name: string; email: string; phone: string; avatarUri?: string; showOnMap?: boolean }) => Promise<void>;
   onSaveMapConsent: (showOnMap: boolean) => void;
-  onSavePreferences: (preferences: Partial<User['preferences']>) => void;
   onLogout: () => void;
 }) {
   const [name, setName] = useState(user.name);
@@ -125,44 +123,6 @@ export default function ProfileScreen({
               <Text style={styles.heroMail}>{displayEmail}</Text>
             </View>
           </View>
-          <PrimaryButton onPress={() => saveProfile()} variant="secondary">{saving ? 'Speichert...' : 'Profil bearbeiten'}</PrimaryButton>
-        </AppCard>
-        <AppCard style={styles.accountCard}>
-          <Text style={styles.sectionTitle}>Konto</Text>
-          <View style={styles.accountList}>
-            <AccountRow label="Freunde verwalten" value={`${data.friends.length} Kontakte`} />
-            <AccountRow label="Datenschutz" value="Lokal gespeichert" />
-            <AccountRow label="Hilfe & Support" value="PayStation Hilfe" />
-            <AccountRow label="Status" value={user.profileComplete ? 'Aktiv' : 'Unvollständig'} />
-          </View>
-        </AppCard>
-      </View>
-      <View style={styles.row}>
-        <AppCard style={styles.halfCard}>
-          <Text style={styles.sectionTitle}>Deine Statistik</Text>
-          <View style={styles.statsGrid}>
-            <StatBox label="Transaktionen" value={String(data.transactions.length)} />
-            <StatBox label="Geteilte Rechnungen" value={String(data.sharedBills.length)} />
-            <StatBox label="Freunde" value={String(data.friends.length)} />
-            <StatBox label="Budget" value={chf(summary.available)} />
-          </View>
-        </AppCard>
-        <AppCard style={styles.halfCard}>
-          <Text style={styles.sectionTitle}>Einstellungen</Text>
-          <View style={styles.toggleList}>
-            <SettingsToggle
-              title="Standortfreigabe"
-              description="Für PayRadar und Treffpunkte."
-              value={user.preferences.locationSharingEnabled}
-              onToggle={nextValue => onSavePreferences({ locationSharingEnabled: nextValue })}
-            />
-            <SettingsToggle
-              title="Benachrichtigungen"
-              description="Hinweise zu offenen Beträgen und neuen Einträgen."
-              value={user.preferences.notificationsEnabled}
-              onToggle={nextValue => onSavePreferences({ notificationsEnabled: nextValue })}
-            />
-          </View>
         </AppCard>
       </View>
       <AppCard>
@@ -217,7 +177,7 @@ export default function ProfileScreen({
         </AppCard>
         <AppCard style={styles.halfCard}>
           <Text style={styles.sectionTitle}>Einstellungen</Text>
-          <Text style={styles.sectionCopy}>Steuere hier die wichtigsten Freigaben für Profil und Alltag.</Text>
+          <Text style={styles.sectionCopy}>Steuere hier, ob Freunde dich auf der PayMap sehen dürfen.</Text>
           <View style={styles.toggleList}>
             <SettingsToggle
               title="Auf PayMap anzeigen"
@@ -225,28 +185,10 @@ export default function ProfileScreen({
               value={user.showOnMap}
               onToggle={onSaveMapConsent}
             />
-            <SettingsToggle
-              title="Standortfreigabe"
-              description="Erlaubt lokale Features rund um Treffpunkte und gemeinsame Zahlungen."
-              value={user.preferences.locationSharingEnabled}
-              onToggle={nextValue => onSavePreferences({ locationSharingEnabled: nextValue })}
-            />
-            <SettingsToggle
-              title="Benachrichtigungen"
-              description="Informiert dich über offene Beträge, neue Einträge und Profilaktionen."
-              value={user.preferences.notificationsEnabled}
-              onToggle={nextValue => onSavePreferences({ notificationsEnabled: nextValue })}
-            />
           </View>
         </AppCard>
       </View>
       <AppCard>
-        <Text style={styles.sectionTitle}>Konto</Text>
-        <View style={styles.accountList}>
-          <AccountRow label="Konto-ID" value={user.id} />
-          <AccountRow label="Speicherung" value="Lokal auf diesem Gerät" />
-          <AccountRow label="Status" value={user.profileComplete ? 'Aktiv' : 'Unvollständig'} />
-        </View>
         <PrimaryButton variant="secondary" onPress={onLogout}>Ausloggen</PrimaryButton>
       </AppCard>
     </View>
@@ -262,14 +204,6 @@ function StatBox({ label, value }: { label: string; value: string }) {
   );
 }
 
-function AccountRow({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.accountRow}>
-      <Text style={styles.accountLabel}>{label}</Text>
-      <Text style={styles.accountValue}>{value}</Text>
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   stack: { gap: 18 },
@@ -292,10 +226,6 @@ const styles = StyleSheet.create({
     gap: 12
   },
   heroCard: {
-    flexGrow: 1,
-    flexBasis: 260
-  },
-  accountCard: {
     flexGrow: 1,
     flexBasis: 260
   },
@@ -378,28 +308,6 @@ const styles = StyleSheet.create({
   },
   toggleList: {
     gap: 14
-  },
-  accountList: {
-    gap: 8
-  },
-  accountRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border
-  },
-  accountLabel: {
-    color: colors.text,
-    fontWeight: '700'
-  },
-  accountValue: {
-    color: colors.textSoft,
-    fontWeight: '700',
-    flexShrink: 1,
-    textAlign: 'right'
   },
   formGrid: {
     flexDirection: 'row',
