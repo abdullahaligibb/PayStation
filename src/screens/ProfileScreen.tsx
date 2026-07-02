@@ -103,7 +103,7 @@ export default function ProfileScreen({
         </AppCard>
         <AppCard style={styles.halfCard}>
           <Text style={styles.sectionTitle}>Einstellungen</Text>
-          <Text style={styles.sectionCopy}>Steuere hier die wichtigsten Freigaben für Profil und Alltag.</Text>
+          <Text style={styles.sectionCopy}>Steuere hier die wichtigsten Freigaben fuer Profil und Alltag.</Text>
           <View style={styles.toggleList}>
             <SettingsToggle
               title="Standortfreigabe"
@@ -113,13 +113,21 @@ export default function ProfileScreen({
             />
             <SettingsToggle
               title="Benachrichtigungen"
-              description="Informiert dich über offene Beträge, neue Einträge und Profilaktionen."
+              description="Informiert dich ueber offene Betraege, neue Eintraege und Profilaktionen."
               value={user.preferences.notificationsEnabled}
               onToggle={nextValue => onSavePreferences({ notificationsEnabled: nextValue })}
             />
           </View>
         </AppCard>
       </View>
+      <AppCard>
+        <Text style={styles.sectionTitle}>Konto</Text>
+        <View style={styles.accountList}>
+          <AccountRow label="Konto-ID" value={user.id} />
+          <AccountRow label="Speicherung" value="Lokal auf diesem Geraet" />
+          <AccountRow label="Status" value={user.preferences.notificationsEnabled ? 'Aktiv' : 'Eingeschraenkt'} />
+        </View>
+      </AppCard>
     </View>
   );
 }
@@ -129,6 +137,15 @@ function StatBox({ label, value }: { label: string; value: string }) {
     <View style={styles.statBox}>
       <Text style={styles.statLabel}>{label}</Text>
       <Text style={styles.statValue}>{value}</Text>
+    </View>
+  );
+}
+
+function AccountRow({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.accountRow}>
+      <Text style={styles.accountLabel}>{label}</Text>
+      <Text style={styles.accountValue}>{value}</Text>
     </View>
   );
 }
@@ -230,6 +247,28 @@ const styles = StyleSheet.create({
   },
   toggleList: {
     gap: 14
+  },
+  accountList: {
+    gap: 12
+  },
+  accountRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border
+  },
+  accountLabel: {
+    color: colors.textSoft,
+    fontWeight: '700'
+  },
+  accountValue: {
+    color: colors.navy,
+    fontWeight: '900',
+    flexShrink: 1,
+    textAlign: 'right'
   },
   error: {
     color: colors.red,

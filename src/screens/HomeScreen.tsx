@@ -1,4 +1,4 @@
-﻿import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AmountCard from '../components/AmountCard';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
@@ -106,4 +106,3 @@ const styles = StyleSheet.create({
   quickActionTitle: { color: colors.navy, fontWeight: '900', fontSize: 16 },
   quickActionSubtitle: { color: colors.textSoft, fontWeight: '600', lineHeight: 19 }
 });
-
