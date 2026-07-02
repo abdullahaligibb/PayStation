@@ -1,8 +1,9 @@
-import { NavigationContainer } from '@react-navigation/native';
+﻿import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import NavIcon from './src/components/NavIcon';
 import { appScreens } from './src/navigation/screens';
 import BudgetScreen from './src/screens/BudgetScreen';
 import HomeScreen from './src/screens/HomeScreen';
@@ -103,6 +104,7 @@ export default function App() {
             <>
               <View style={styles.appBar}>
                 <Text style={styles.brand}>PayStation</Text>
+                <ProfileButton active={screen === 'profile'} onPress={() => navigateTo('profile')} />
               </View>
               <ScrollView style={styles.main} contentContainerStyle={styles.content}>
                 <ScreenContent
@@ -177,11 +179,15 @@ function Sidebar({ current, onNavigate }: { current: ScreenKey; onNavigate: (scr
   return (
     <View style={styles.sidebar}>
       <Text style={styles.sidebarBrand}>PayStation</Text>
-      <Text style={styles.sidebarSubline}>Budget & Split</Text>
+      <View style={styles.sidebarHeaderRow}>
+        <Text style={styles.sidebarSubline}>Budget & Split</Text>
+        <ProfileButton active={current === 'profile'} onPress={() => onNavigate('profile')} compact />
+      </View>
       <View style={styles.sidebarNav}>
         {appScreens.map(item => (
           <TouchableOpacity key={item.key} style={[styles.sideItem, current === item.key && styles.activeSideItem]} onPress={() => onNavigate(item.key)}>
-            <Text style={[styles.sideText, current === item.key && styles.activeSideText]}>{item.label}</Text>
+            <NavIcon screen={item.key} color={current === item.key ? 'white' : '#DDEAF2'} size={18} />
+            <Text style={[styles.sideText, current === item.key && styles.activeSideText]} numberOfLines={1}>{item.label}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -194,10 +200,19 @@ function BottomTabs({ current, onNavigate }: { current: ScreenKey; onNavigate: (
     <View style={styles.tabs}>
       {appScreens.map(item => (
         <TouchableOpacity key={item.key} style={[styles.tab, current === item.key && styles.activeTab]} onPress={() => onNavigate(item.key)}>
-          <Text style={[styles.tabText, current === item.key && styles.activeTabText]}>{item.label}</Text>
+          <NavIcon screen={item.key} color={current === item.key ? 'white' : colors.muted} size={18} />
+          <Text style={[styles.tabText, current === item.key && styles.activeTabText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{item.label}</Text>
         </TouchableOpacity>
       ))}
     </View>
+  );
+}
+
+function ProfileButton({ active, onPress, compact = false }: { active: boolean; onPress: () => void; compact?: boolean }) {
+  return (
+    <TouchableOpacity style={[styles.profileButton, compact && styles.compactProfileButton, active && styles.activeProfileButton]} onPress={onPress}>
+      <NavIcon screen="profile" color={active ? 'white' : colors.navy} size={compact ? 17 : 20} />
+    </TouchableOpacity>
   );
 }
 
@@ -239,21 +254,25 @@ function QuickOpenAmount({ item, data }: { item: OpenAmount; data: AppData }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1, backgroundColor: colors.navy },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   loadingText: { color: colors.navy, marginTop: 12, fontWeight: '700' },
   tabletShell: { flex: 1, flexDirection: 'row', backgroundColor: colors.background },
   sidebar: { width: 220, backgroundColor: colors.navy, padding: 20 },
   sidebarBrand: { color: 'white', fontSize: 24, fontWeight: '900' },
-  sidebarSubline: { color: '#BFD4E3', fontWeight: '700', marginTop: 4, marginBottom: 24 },
+  sidebarHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, marginBottom: 24 },
+  sidebarSubline: { color: '#BFD4E3', fontWeight: '700' },
   sidebarNav: { gap: 8 },
-  sideItem: { paddingVertical: 13, paddingHorizontal: 14, borderRadius: 8 },
+  sideItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 8 },
   activeSideItem: { backgroundColor: colors.teal },
   sideText: { color: '#DDEAF2', fontWeight: '800' },
   activeSideText: { color: 'white' },
-  appBar: { backgroundColor: colors.navy, paddingHorizontal: 18, paddingVertical: 18 },
+  appBar: { backgroundColor: colors.navy, paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { color: 'white', fontSize: 24, fontWeight: '900' },
-  main: { flex: 1 },
+  profileButton: { width: 42, height: 42, borderRadius: 999, backgroundColor: 'white', alignItems: 'center', justifyContent: 'center' },
+  compactProfileButton: { width: 34, height: 34 },
+  activeProfileButton: { backgroundColor: colors.teal },
+  main: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingBottom: 96, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center' },
   tabletContent: { padding: 24, gap: 16, maxWidth: 840, width: '100%', alignSelf: 'center' },
   quickPanel: { width: 280, backgroundColor: 'white', borderLeftWidth: 1, borderLeftColor: colors.border, padding: 18, gap: 12 },
@@ -272,9 +291,10 @@ const styles = StyleSheet.create({
   quickOpenReason: { color: colors.muted, fontSize: 12, fontWeight: '700' },
   quickPositiveSmall: { color: colors.green, fontWeight: '900' },
   quickNegativeSmall: { color: colors.orange, fontWeight: '900' },
-  tabs: { flexDirection: 'row', gap: 10, padding: 12, paddingBottom: 18, backgroundColor: 'white', borderTopWidth: 1, borderTopColor: colors.border },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 8, backgroundColor: '#E8EEF4' },
+  tabs: { flexDirection: 'row', gap: 8, padding: 12, paddingBottom: 18, backgroundColor: 'white', borderTopWidth: 1, borderTopColor: colors.border },
+  tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 8, backgroundColor: colors.cardMuted },
   activeTab: { backgroundColor: colors.navy },
-  tabText: { color: colors.muted, fontWeight: '900' },
+  tabText: { color: colors.muted, fontWeight: '900', fontSize: 12, textAlign: 'center' },
   activeTabText: { color: 'white' }
 });
+

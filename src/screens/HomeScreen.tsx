@@ -1,7 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AmountCard from '../components/AmountCard';
 import AppCard from '../components/AppCard';
-import FeatureButton from '../components/FeatureButton';
 import Header from '../components/Header';
 import TransactionItem from '../components/TransactionItem';
 import { AppData, BudgetSummary, CaptureDraft, ScreenKey } from '../types';
@@ -23,7 +22,7 @@ export default function HomeScreen({
     <View style={styles.stack}>
       <Header title={`Hallo, ${data.user.name}`} subtitle={germanDate()} />
       <AmountCard
-        label="Verfuegbares Budget"
+        label="Verfügbares Budget"
         amount={summary.available}
         tone={summary.available >= 0 ? 'positive' : 'negative'}
         detailLabel="Offen"
@@ -51,18 +50,10 @@ export default function HomeScreen({
           />
           <QuickActionButton
             title="Offen"
-            subtitle="Schulden und Forderungen pruefen"
+            subtitle="Schulden und Forderungen prüfen"
             onPress={() => navigate('open')}
             tone="neutral"
           />
-        </View>
-      </AppCard>
-      <AppCard>
-        <Text style={styles.cardTitle}>Special Features</Text>
-        <View style={styles.featureGrid}>
-          <FeatureButton title="Offene Betraege" subtitle="Forderungen und Schulden im Blick behalten" badge="Live" onPress={() => navigate('open')} />
-          <FeatureButton title="QR-Pay" subtitle="Offene Forderungen fuer eine Zahlung vorbereiten" badge="Neu" onPress={() => navigate('qr')} />
-          <FeatureButton title="GruppenSplit" subtitle="Gemeinsame Ausgaben sauber vorbereiten" badge="Bald" disabled onPress={() => {}} />
         </View>
       </AppCard>
       <AppCard>
@@ -113,6 +104,5 @@ const styles = StyleSheet.create({
   quickNegative: { backgroundColor: colors.orangeSoft, borderColor: '#F4C7AA' },
   quickNeutral: { backgroundColor: colors.cardMuted, borderColor: colors.border },
   quickActionTitle: { color: colors.navy, fontWeight: '900', fontSize: 16 },
-  quickActionSubtitle: { color: colors.textSoft, fontWeight: '600', lineHeight: 19 },
-  featureGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }
+  quickActionSubtitle: { color: colors.textSoft, fontWeight: '600', lineHeight: 19 }
 });
