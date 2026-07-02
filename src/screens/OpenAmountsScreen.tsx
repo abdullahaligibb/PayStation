@@ -2,12 +2,22 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import OpenAmountItem from '../components/OpenAmountItem';
-import { Friend, OpenAmount } from '../types';
 import { colors, radii } from '../theme';
+import { Friend, OpenAmount } from '../types';
 import { chf } from '../utils/format';
 import { getOpenBalance, sumPayables, sumReceivables } from '../utils/openAmounts';
 
-export default function OpenAmountsScreen({ openAmounts, friends, onMarkPaid }: { openAmounts: OpenAmount[]; friends: Friend[]; onMarkPaid?: (id: string) => void }) {
+export default function OpenAmountsScreen({
+  openAmounts,
+  friends,
+  onMarkPaid,
+  compact = false
+}: {
+  openAmounts: OpenAmount[];
+  friends: Friend[];
+  onMarkPaid?: (id: string) => void;
+  compact?: boolean;
+}) {
   const friendName = (id: string) => friends.find(friend => friend.id === id)?.name ?? 'Unbekannt';
   const confirmMarkPaid = (id: string) => {
     Alert.alert(
@@ -29,7 +39,11 @@ export default function OpenAmountsScreen({ openAmounts, friends, onMarkPaid }: 
 
   return (
     <View style={styles.stack}>
-      <Header title="Offene Beträge" subtitle="Aktuelle Schulden und Forderungen" />
+      {compact ? (
+        <Text style={styles.inlineTitle}>Offene Beträge</Text>
+      ) : (
+        <Header title="Offene Beträge" subtitle="Aktuelle Schulden und Forderungen" />
+      )}
       <View style={styles.saldoCard}>
         <Text style={styles.saldoLabel}>Saldo</Text>
         <Text style={styles.saldoAmount}>{balance >= 0 ? '+' : '-'} {chf(Math.abs(balance))}</Text>
@@ -75,6 +89,7 @@ export default function OpenAmountsScreen({ openAmounts, friends, onMarkPaid }: 
 
 const styles = StyleSheet.create({
   stack: { gap: 18 },
+  inlineTitle: { color: colors.navy, fontSize: 19, fontWeight: '900' },
   cardTitle: { color: colors.navy, fontSize: 18, fontWeight: '900', marginBottom: 6 },
   saldoCard: {
     backgroundColor: colors.green,

@@ -14,7 +14,6 @@ import AuthScreen from './src/screens/AuthScreen';
 import BudgetScreen from './src/screens/BudgetScreen';
 import FriendsScreen from './src/screens/FriendsScreen';
 import HomeScreen from './src/screens/HomeScreen';
-import OpenAmountsScreen from './src/screens/OpenAmountsScreen';
 import PayMapScreen from './src/screens/PayMapScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import QRPayScreen from './src/screens/QRPayScreen';
@@ -24,7 +23,7 @@ import { supabase } from './src/services/supabase';
 import { getRemoteProfile, updateRemoteLocation, updateRemoteMapConsent, uploadRemoteAvatar, upsertRemoteProfile } from './src/services/supabaseData';
 import { colors, gradients, radii } from './src/theme';
 import { AppData, BudgetSummary, CaptureDraft, OpenAmount, ScreenKey, Transaction } from './src/types';
-import { addFriend, getBudgetSummary, TransactionOpenAmountPayload, updateUserMapConsent, updateUserPreferences, updateUserProfile, upsertTransactionWithOpenAmount } from './src/utils/calculations';
+import { addFriend, getBudgetSummary, markOpenAmountPaid, TransactionOpenAmountPayload, updateUserMapConsent, updateUserPreferences, updateUserProfile, upsertTransactionWithOpenAmount } from './src/utils/calculations';
 import { chf } from './src/utils/format';
 import { buildRadarFriends } from './src/utils/radar';
 
@@ -168,6 +167,10 @@ export default function App() {
     return added;
   };
 
+  const markAmountPaid = (openAmountId: string) => {
+    setData(markOpenAmountPaid(data, openAmountId));
+  };
+
   const savePreferences = (preferences: Partial<AppData['user']['preferences']>) => {
     setData(updateUserPreferences(data, preferences));
   };
@@ -223,6 +226,7 @@ export default function App() {
                   onSaveMapConsent={saveMapConsent}
                   onSavePreferences={savePreferences}
                   onAddFriend={saveFriend}
+                  onMarkOpenAmountPaid={markAmountPaid}
                   onlineUserId={session.user.id}
                   onLogout={logout}
                   onSaveTransaction={saveTransaction}
@@ -252,6 +256,7 @@ export default function App() {
                   onSaveMapConsent={saveMapConsent}
                   onSavePreferences={savePreferences}
                   onAddFriend={saveFriend}
+                  onMarkOpenAmountPaid={markAmountPaid}
                   onlineUserId={session.user.id}
                   onLogout={logout}
                   onSaveTransaction={saveTransaction}
@@ -278,6 +283,7 @@ function ScreenContent({
   onSaveMapConsent,
   onSavePreferences,
   onAddFriend,
+  onMarkOpenAmountPaid,
   onlineUserId,
   onLogout,
   onSaveTransaction
@@ -293,6 +299,7 @@ function ScreenContent({
   onSaveMapConsent: (showOnMap: boolean) => void;
   onSavePreferences: (preferences: Partial<AppData['user']['preferences']>) => void;
   onAddFriend: (friend: { name: string; email: string; phone: string }) => boolean;
+  onMarkOpenAmountPaid: (id: string) => void;
   onlineUserId: string;
   onLogout: () => void;
   onSaveTransaction: (transaction: Transaction, openAmount?: TransactionOpenAmountPayload) => void;
@@ -302,7 +309,7 @@ function ScreenContent({
   }
 
   if (screen === 'budget') {
-    return <BudgetScreen data={data} summary={summary} navigate={onNavigate} />;
+    return <BudgetScreen data={data} summary={summary} navigate={onNavigate} onMarkOpenAmountPaid={onMarkOpenAmountPaid} />;
   }
 
   if (screen === 'profile') {
@@ -317,12 +324,8 @@ function ScreenContent({
     return <PayMapScreen onlineUserId={onlineUserId} localFriends={data.friends} openAmounts={data.openAmounts} />;
   }
 
-  if (screen === 'open') {
-    return <OpenAmountsScreen openAmounts={data.openAmounts} friends={data.friends} />;
-  }
-
   if (screen === 'qr') {
-    return <QRPayScreen openAmounts={data.openAmounts} friends={data.friends} />;
+    return <QRPayScreen openAmounts={data.openAmounts} friends={data.friends} userPhone={data.user.phone} />;
   }
 
   return <TransactionScreen friends={data.friends} initialDraft={captureDraft ?? undefined} onSave={onSaveTransaction} onCancel={onCancelCapture} />;
