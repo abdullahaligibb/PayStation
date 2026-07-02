@@ -37,6 +37,17 @@ export default function NavIcon({ screen, color, size = 20 }: { screen: ScreenKe
     );
   }
 
+  if (screen === 'friends') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path d="M9 11C11.2091 11 13 9.20914 13 7C13 4.79086 11.2091 3 9 3C6.79086 3 5 4.79086 5 7C5 9.20914 6.79086 11 9 11Z" fill={color} />
+        <Path d="M17 10C18.6569 10 20 8.65685 20 7C20 5.34315 18.6569 4 17 4C15.3431 4 14 5.34315 14 7C14 8.65685 15.3431 10 17 10Z" fill={color} opacity="0.72" />
+        <Path d="M2.5 20C3.167 15.9 5.49 13.5 9 13.5C12.51 13.5 14.833 15.9 15.5 20H2.5Z" fill={color} />
+        <Path d="M14.7 13.25C15.367 12.77 16.13 12.5 17 12.5C19.8 12.5 21.62 14.44 22.2 18H17.15C16.72 16.1 15.9 14.5 14.7 13.25Z" fill={color} opacity="0.72" />
+      </Svg>
+    );
+  }
+
   if (screen === 'capture') {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

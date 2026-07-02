@@ -1,4 +1,4 @@
-import { AppData, BudgetSummary, CategoryProgressItem, MonthlyBudgetSnapshot, OpenAmount, SavingsGoalCardData, Transaction } from '../types';
+import { AppData, BudgetSummary, CategoryProgressItem, Friend, MonthlyBudgetSnapshot, OpenAmount, SavingsGoalCardData, Transaction } from '../types';
 
 export function createId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -97,14 +97,46 @@ export function upsertTransaction(data: AppData, transaction: Transaction): AppD
   };
 }
 
-export function updateUserProfile(data: AppData, profile: { name: string; email: string }): AppData {
+export function updateUserProfile(data: AppData, profile: { name: string; email: string; phone: string; avatarUri?: string }): AppData {
+  const name = profile.name.trim();
+  const email = profile.email.trim().toLowerCase();
+  const phone = profile.phone.trim();
+
   return {
     ...data,
     user: {
       ...data.user,
-      name: profile.name.trim(),
-      email: profile.email.trim().toLowerCase()
+      name,
+      email,
+      phone,
+      avatarUri: profile.avatarUri,
+      profileComplete: Boolean(name && email && phone)
     }
+  };
+}
+
+export function addFriend(data: AppData, friend: { name: string; email: string; phone: string; avatarUri?: string }): AppData {
+  const email = friend.email.trim().toLowerCase();
+  const phone = friend.phone.trim();
+  const duplicate = data.friends.some(item => item.email.toLowerCase() === email || item.phone.trim() === phone);
+
+  if (!friend.name.trim() || !email || !phone || duplicate) {
+    return data;
+  }
+
+  const nextFriend: Friend = {
+    id: createId('friend'),
+    name: friend.name.trim(),
+    email,
+    phone,
+    avatarUri: friend.avatarUri,
+    status: 'accepted',
+    createdAt: new Date().toISOString()
+  };
+
+  return {
+    ...data,
+    friends: [nextFriend, ...data.friends]
   };
 }
 

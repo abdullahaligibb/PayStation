@@ -1,5 +1,6 @@
+import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
@@ -18,22 +19,52 @@ export default function ProfileScreen({
   user: User;
   data: AppData;
   summary: BudgetSummary;
-  onSave: (profile: { name: string; email: string }) => void;
+  onSave: (profile: { name: string; email: string; phone: string; avatarUri?: string }) => void;
   onSavePreferences: (preferences: Partial<User['preferences']>) => void;
 }) {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
+  const [phone, setPhone] = useState(user.phone);
+  const [avatarUri, setAvatarUri] = useState(user.avatarUri);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
 
   useEffect(() => {
     setName(user.name);
     setEmail(user.email);
-  }, [user.email, user.name]);
+    setPhone(user.phone);
+    setAvatarUri(user.avatarUri);
+  }, [user.avatarUri, user.email, user.name, user.phone]);
+
+  const pickImage = async (source: 'camera' | 'library') => {
+    const permission = source === 'camera'
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      setError(source === 'camera' ? 'Kamera-Zugriff wurde nicht erlaubt.' : 'Galerie-Zugriff wurde nicht erlaubt.');
+      setSaved('');
+      return;
+    }
+
+    const result = source === 'camera'
+      ? await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.8 })
+      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+
+    if (!result.canceled) {
+      const nextAvatarUri = result.assets[0]?.uri;
+      setAvatarUri(nextAvatarUri);
+      onSave({ name: name.trim(), email: email.trim(), phone: phone.trim(), avatarUri: nextAvatarUri });
+      setError('');
+      setSaved('Profilbild erfolgreich hochgeladen.');
+    }
+  };
 
   const handleSave = () => {
     const nextName = name.trim();
     const nextEmail = email.trim();
+    const nextPhone = phone.trim();
+    const phoneDigits = nextPhone.replace(/\D/g, '');
 
     if (!nextName) {
       setError('Bitte gib einen Namen ein.');
@@ -47,33 +78,56 @@ export default function ProfileScreen({
       return;
     }
 
-    onSave({ name: nextName, email: nextEmail });
+    if (phoneDigits.length < 7) {
+      setError('Bitte gib eine gültige Telefonnummer ein.');
+      setSaved('');
+      return;
+    }
+
+    onSave({ name: nextName, email: nextEmail, phone: nextPhone, avatarUri });
     setError('');
     setSaved('Profil gespeichert.');
   };
 
+  const displayName = user.name || 'Neuer Nutzer';
+  const displayEmail = user.email || 'E-Mail fehlt';
+  const displayPhone = user.phone || 'Telefonnummer fehlt';
+
   return (
     <View style={styles.stack}>
-      <Header title="Profil" subtitle="Dein Bereich für Konto, Einstellungen und Überblick" />
+      <Header title="Profil" subtitle={user.profileComplete ? 'Dein Konto ist bereit' : 'Lege dein echtes PayStation-Konto an'} />
+      {!user.profileComplete ? (
+        <AppCard style={styles.noticeCard}>
+          <Text style={styles.noticeTitle}>Profil abschliessen</Text>
+          <Text style={styles.noticeText}>Name, E-Mail und Telefonnummer sind nötig, damit Freunde dich eindeutig hinzufügen können.</Text>
+        </AppCard>
+      ) : null}
       <AppCard>
         <View style={styles.heroRow}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{user.name.trim().charAt(0).toUpperCase() || 'P'}</Text>
+            {user.avatarUri ? <Image source={{ uri: user.avatarUri }} style={styles.avatarImage} /> : <Text style={styles.avatarText}>{displayName.trim().charAt(0).toUpperCase() || 'P'}</Text>}
           </View>
           <View style={styles.heroCopy}>
-            <Text style={styles.heroTitle}>{user.name}</Text>
-            <Text style={styles.heroMail}>{user.email}</Text>
-            <Text style={styles.heroText}>Hier verwaltest du deine persönlichen Daten, damit Home und Profil immer synchron bleiben.</Text>
+            <Text style={styles.heroTitle}>{displayName}</Text>
+            <Text style={styles.heroMail}>{displayEmail}</Text>
+            <Text style={styles.heroPhone}>{displayPhone}</Text>
           </View>
         </View>
       </AppCard>
       <AppCard>
         <Text style={styles.sectionTitle}>Persönliche Daten</Text>
-        <Text style={styles.sectionCopy}>Passe hier deinen Namen und deine E-Mail an. Der Begrüßungstext auf Home übernimmt den Namen direkt.</Text>
+        <Text style={styles.sectionCopy}>Diese Angaben werden für dein Konto und für die Freundesuche verwendet.</Text>
         <Text style={styles.label}>Name</Text>
         <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Dein Name" />
         <Text style={styles.label}>E-Mail</Text>
         <TextInput style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="dein.name@mail.ch" />
+        <Text style={styles.label}>Telefonnummer</Text>
+        <TextInput style={styles.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+41 79 123 45 67" />
+        <Text style={styles.label}>Profilbild</Text>
+        <View style={styles.imageActions}>
+          <PrimaryButton onPress={() => pickImage('camera')} variant="secondary">Kamera</PrimaryButton>
+          <PrimaryButton onPress={() => pickImage('library')} variant="secondary">Galerie</PrimaryButton>
+        </View>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {saved ? <Text style={styles.saved}>{saved}</Text> : null}
         <View style={styles.actions}>
@@ -82,6 +136,8 @@ export default function ProfileScreen({
             onPress={() => {
               setName(user.name);
               setEmail(user.email);
+              setPhone(user.phone);
+              setAvatarUri(user.avatarUri);
               setError('');
               setSaved('');
             }}
@@ -125,7 +181,7 @@ export default function ProfileScreen({
         <View style={styles.accountList}>
           <AccountRow label="Konto-ID" value={user.id} />
           <AccountRow label="Speicherung" value="Lokal auf diesem Gerät" />
-          <AccountRow label="Status" value={user.preferences.notificationsEnabled ? 'Aktiv' : 'Eingeschränkt'} />
+          <AccountRow label="Status" value={user.profileComplete ? 'Aktiv' : 'Unvollständig'} />
         </View>
       </AppCard>
     </View>
@@ -154,18 +210,36 @@ const styles = StyleSheet.create({
   stack: {
     gap: 16
   },
+  noticeCard: {
+    backgroundColor: colors.aqua,
+    borderColor: '#B9E5EE'
+  },
+  noticeTitle: {
+    color: colors.navy,
+    fontSize: 18,
+    fontWeight: '900'
+  },
+  noticeText: {
+    color: colors.textSoft,
+    lineHeight: 20
+  },
   heroRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16
   },
   avatar: {
-    width: 72,
-    height: 72,
+    width: 76,
+    height: 76,
     borderRadius: radii.pill,
     backgroundColor: colors.aqua,
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    overflow: 'hidden'
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%'
   },
   avatarText: {
     color: colors.navy,
@@ -174,7 +248,7 @@ const styles = StyleSheet.create({
   },
   heroCopy: {
     flex: 1,
-    gap: 6
+    gap: 5
   },
   heroTitle: {
     color: colors.navy,
@@ -185,9 +259,9 @@ const styles = StyleSheet.create({
     color: colors.teal,
     fontWeight: '800'
   },
-  heroText: {
+  heroPhone: {
     color: colors.textSoft,
-    lineHeight: 20
+    fontWeight: '700'
   },
   row: {
     flexDirection: 'row',
@@ -219,6 +293,10 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     padding: 13,
     color: colors.text
+  },
+  imageActions: {
+    flexDirection: 'row',
+    gap: 10
   },
   actions: {
     gap: 10

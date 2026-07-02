@@ -1,5 +1,5 @@
 export type TransactionType = 'income' | 'expense';
-export type ScreenKey = 'home' | 'budget' | 'profile' | 'capture' | 'open' | 'qr';
+export type ScreenKey = 'home' | 'budget' | 'profile' | 'capture' | 'friends' | 'open' | 'qr';
 
 export interface CaptureDraft {
   type: TransactionType;
@@ -11,6 +11,9 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  phone: string;
+  avatarUri?: string;
+  profileComplete: boolean;
   preferences: UserPreferences;
 }
 
@@ -22,6 +25,11 @@ export interface UserPreferences {
 export interface Friend {
   id: string;
   name: string;
+  email: string;
+  phone: string;
+  avatarUri?: string;
+  status: 'accepted' | 'pending';
+  createdAt: string;
 }
 
 export interface SharedBill {
