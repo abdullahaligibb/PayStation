@@ -33,15 +33,18 @@ Notifications.setNotificationHandler({
 export default function PayMapScreen({
   onlineUserId,
   localFriends,
-  openAmounts
+  openAmounts,
+  radarActive,
+  onRadarActiveChange
 }: {
   onlineUserId: string;
   localFriends: Friend[];
   openAmounts: OpenAmount[];
+  radarActive: boolean;
+  onRadarActiveChange: (value: boolean) => void;
 }) {
   const [friends, setFriends] = useState<RemoteProfile[]>([]);
   const [ownRegion, setOwnRegion] = useState<Region | null>(null);
-  const [radarActive, setRadarActive] = useState(true);
   const [notificationStatus, setNotificationStatus] = useState('');
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
@@ -194,7 +197,10 @@ export default function PayMapScreen({
             <Text style={styles.sectionTitle}>PayMap Radar</Text>
             <Text style={styles.sectionCopy}>Benachrichtigt dich, wenn sichtbare Freunde in deiner Nähe sind und dir Geld schulden.</Text>
           </View>
-          <TouchableOpacity style={[styles.activePill, radarActive ? styles.activePillOn : styles.activePillOff]} onPress={() => setRadarActive(value => !value)}>
+          <TouchableOpacity
+            style={[styles.activePill, radarActive ? styles.activePillOn : styles.activePillOff]}
+            onPress={() => onRadarActiveChange(!radarActive)}
+          >
             <Text style={[styles.activePillText, radarActive ? styles.activePillTextOn : styles.activePillTextOff]}>{radarActive ? 'Aktiv' : 'Aus'}</Text>
           </TouchableOpacity>
         </View>

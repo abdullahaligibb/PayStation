@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
@@ -27,26 +27,42 @@ export default function TransactionScreen({
   const [settleWithFriend, setSettleWithFriend] = useState(false);
   const [selectedFriendId, setSelectedFriendId] = useState(friends[0]?.id ?? '');
   const [settlementAmount, setSettlementAmount] = useState('');
+  const [friendDropdownOpen, setFriendDropdownOpen] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!friends.some(friend => friend.id === selectedFriendId)) {
+      setSelectedFriendId(friends[0]?.id ?? '');
+    }
+  }, [friends, selectedFriendId]);
+
+  const selectedFriend = useMemo(
+    () => friends.find(friend => friend.id === selectedFriendId) ?? null,
+    [friends, selectedFriendId]
+  );
 
   const save = () => {
     const parsed = Number(amount.replace(',', '.'));
+
     if (!amount.trim() || Number.isNaN(parsed) || parsed <= 0) {
-      setError('Bitte gib einen Betrag grösser als 0 ein.');
+      setError('Bitte gib einen Betrag groesser als 0 ein.');
       return;
     }
+
     if (!category.trim()) {
       setError('Bitte gib eine Kategorie ein.');
       return;
     }
 
     const parsedSettlementAmount = settlementAmount.trim() ? Number(settlementAmount.replace(',', '.')) : parsed;
+
     if (settleWithFriend && !selectedFriendId) {
-      setError('Bitte wähle einen Freund aus.');
+      setError('Bitte waehle einen Freund aus.');
       return;
     }
+
     if (settleWithFriend && (Number.isNaN(parsedSettlementAmount) || parsedSettlementAmount <= 0)) {
-      setError('Bitte gib einen gültigen offenen Betrag ein.');
+      setError('Bitte gib einen gueltigen offenen Betrag ein.');
       return;
     }
 
@@ -89,7 +105,7 @@ export default function TransactionScreen({
       </AppCard>
       <AppCard>
         <Text style={styles.label}>Kategorie</Text>
-        <TextInput style={styles.input} value={category} onChangeText={setCategory} placeholder="Kategorie wählen" placeholderTextColor={colors.muted} />
+        <TextInput style={styles.input} value={category} onChangeText={setCategory} placeholder="Kategorie waehlen" placeholderTextColor={colors.muted} />
       </AppCard>
       <AppCard>
         <Text style={styles.label}>Beschreibung</Text>
@@ -112,15 +128,48 @@ export default function TransactionScreen({
             <Text style={styles.helperText}>{type === 'expense' ? 'Ausgabe: Der Freund schuldet dir Geld.' : 'Einnahme: Du schuldest dem Freund Geld.'}</Text>
             <Text style={styles.helperText}>Freund</Text>
             {friends.length ? (
-              <View style={styles.friendGrid}>
-                {friends.map(friend => (
-                  <TouchableOpacity key={friend.id} style={[styles.friendChip, selectedFriendId === friend.id && styles.friendChipActive]} onPress={() => setSelectedFriendId(friend.id)}>
-                    <Text style={[styles.friendChipText, selectedFriendId === friend.id && styles.friendChipTextActive]} numberOfLines={1}>{friend.name}</Text>
-                  </TouchableOpacity>
-                ))}
+              <View style={styles.dropdownStack}>
+                <TouchableOpacity
+                  style={[styles.dropdownTrigger, friendDropdownOpen && styles.dropdownTriggerOpen]}
+                  onPress={() => setFriendDropdownOpen(current => !current)}
+                >
+                  <View style={styles.dropdownCopy}>
+                    <Text style={styles.dropdownLabel}>Ausgewaehlter Freund</Text>
+                    <Text style={styles.dropdownValue} numberOfLines={1}>{selectedFriend?.name ?? 'Freund auswaehlen'}</Text>
+                  </View>
+                  <Text style={styles.dropdownChevron}>{friendDropdownOpen ? '^' : 'v'}</Text>
+                </TouchableOpacity>
+                {friendDropdownOpen ? (
+                  <View style={styles.dropdownMenu}>
+                    {friends.map((friend, index) => {
+                      const selected = selectedFriendId === friend.id;
+
+                      return (
+                        <TouchableOpacity
+                          key={friend.id}
+                          style={[
+                            styles.dropdownOption,
+                            index === 0 && styles.dropdownOptionFirst,
+                            selected && styles.dropdownOptionActive
+                          ]}
+                          onPress={() => {
+                            setSelectedFriendId(friend.id);
+                            setFriendDropdownOpen(false);
+                          }}
+                        >
+                          <View style={styles.dropdownOptionCopy}>
+                            <Text style={[styles.dropdownOptionTitle, selected && styles.dropdownOptionTitleActive]} numberOfLines={1}>{friend.name}</Text>
+                            <Text style={[styles.dropdownOptionMeta, selected && styles.dropdownOptionMetaActive]} numberOfLines={1}>{friend.email}</Text>
+                          </View>
+                          {selected ? <Text style={styles.dropdownCheck}>OK</Text> : null}
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                ) : null}
               </View>
             ) : (
-              <Text style={styles.helperText}>Füge zuerst einen Freund hinzu.</Text>
+              <Text style={styles.helperText}>Fuege zuerst einen Freund hinzu.</Text>
             )}
             <Text style={styles.helperText}>Offener Betrag (leer = voller Betrag)</Text>
             <TextInput style={styles.input} value={settlementAmount} onChangeText={setSettlementAmount} keyboardType="decimal-pad" placeholder={amount || '0.00'} placeholderTextColor={colors.muted} />
@@ -129,7 +178,7 @@ export default function TransactionScreen({
       </AppCard>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.actions}>
-        <PrimaryButton onPress={save}>{transaction ? 'Änderungen speichern' : 'Speichern'}</PrimaryButton>
+        <PrimaryButton onPress={save}>{transaction ? 'Aenderungen speichern' : 'Speichern'}</PrimaryButton>
         <PrimaryButton onPress={onCancel} variant="secondary">Abbrechen</PrimaryButton>
       </View>
     </View>
@@ -166,9 +215,53 @@ const styles = StyleSheet.create({
   actions: { gap: 10, marginTop: 4 },
   settlementStack: { gap: 10, marginTop: 12 },
   helperText: { color: colors.textSoft, fontSize: 12, fontWeight: '700' },
-  friendGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  friendChip: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardMuted, borderRadius: radii.pill, paddingHorizontal: 12, paddingVertical: 9, maxWidth: '100%' },
-  friendChipActive: { backgroundColor: colors.navy, borderColor: colors.navy },
-  friendChipText: { color: colors.textSoft, fontWeight: '800' },
-  friendChipTextActive: { color: colors.white }
+  dropdownStack: { gap: 8 },
+  dropdownTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'white',
+    borderRadius: radii.md,
+    paddingHorizontal: 14,
+    paddingVertical: 12
+  },
+  dropdownTriggerOpen: {
+    borderColor: colors.navy
+  },
+  dropdownCopy: { flex: 1, gap: 2 },
+  dropdownLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  dropdownValue: { color: colors.text, fontWeight: '800' },
+  dropdownChevron: { color: colors.navy, fontSize: 12, fontWeight: '900' },
+  dropdownMenu: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    overflow: 'hidden',
+    backgroundColor: 'white'
+  },
+  dropdownOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border
+  },
+  dropdownOptionFirst: {
+    borderTopWidth: 0
+  },
+  dropdownOptionActive: {
+    backgroundColor: colors.navy
+  },
+  dropdownOptionCopy: { flex: 1, gap: 2 },
+  dropdownOptionTitle: { color: colors.text, fontWeight: '800' },
+  dropdownOptionTitleActive: { color: colors.white },
+  dropdownOptionMeta: { color: colors.textSoft, fontSize: 12, fontWeight: '700' },
+  dropdownOptionMetaActive: { color: '#DDEAF2' },
+  dropdownCheck: { color: colors.white, fontSize: 12, fontWeight: '900' }
 });
