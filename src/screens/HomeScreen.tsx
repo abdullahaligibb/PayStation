@@ -48,9 +48,9 @@ export default function HomeScreen({
       </View>
       <AppCard>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Letzte Transaktionen</Text>
-          <TouchableOpacity onPress={() => navigate('budget')}>
-            <Text style={styles.sectionLink}>Alle anzeigen</Text>
+          <Text style={styles.sectionTitle} numberOfLines={2}>Letzte Transaktionen</Text>
+          <TouchableOpacity style={styles.sectionLinkButton} onPress={() => navigate('budget')}>
+            <Text style={styles.sectionLink} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>Alle anzeigen</Text>
           </TouchableOpacity>
         </View>
         {recentTransactions.length ? (
@@ -122,8 +122,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12
   },
-  sectionTitle: { color: colors.navy, fontSize: 19, fontWeight: '900' },
-  sectionLink: { color: colors.teal, fontWeight: '800' },
+  sectionTitle: { color: colors.navy, fontSize: 19, fontWeight: '900', flex: 1, minWidth: 0 },
+  sectionLinkButton: {
+    flexShrink: 0,
+    minWidth: 96,
+    borderRadius: radii.pill,
+    backgroundColor: colors.aqua,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    alignItems: 'center'
+  },
+  sectionLink: { color: colors.teal, fontWeight: '800', textAlign: 'center' },
   transactionList: { gap: 8 },
   emptyState: { gap: 12 },
   emptyTitle: { color: colors.text, fontWeight: '800' },
