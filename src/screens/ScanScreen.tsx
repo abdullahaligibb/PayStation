@@ -1,8 +1,12 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Header from '../components/Header';
+import PrimaryButton from '../components/PrimaryButton';
 import { colors, shadow } from '../theme';
 
 export default function ScanScreen() {
+  const [detectedAmount, setDetectedAmount] = useState<number | null>(null);
+  const simulateScan = () => setDetectedAmount(Math.round((20 + Math.random() * 100) * 100) / 100);
   return (
     <View style={styles.stack}>
       <Header title="Rechnung scannen" subtitle="Beleg erfassen und aufteilen" />
@@ -15,6 +19,7 @@ export default function ScanScreen() {
           <Text style={styles.frameHint}>Beleg im Rahmen positionieren</Text>
         </View>
       </View>
+      <PrimaryButton onPress={simulateScan}>{detectedAmount === null ? 'Beleg scannen' : 'Erneut scannen'}</PrimaryButton>
     </View>
   );
 }
