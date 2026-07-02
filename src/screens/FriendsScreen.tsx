@@ -14,7 +14,7 @@ export default function FriendsScreen({
 }: {
   data: AppData;
   onlineUserId: string;
-  onAddFriend: (friend: { name: string; email: string; phone: string }) => boolean;
+  onAddFriend: (friend: { name: string; email: string; phone: string; avatarUri?: string }) => boolean;
 }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<RemoteProfile[]>([]);
@@ -52,7 +52,7 @@ export default function FriendsScreen({
         const friend = item.requester_id === onlineUserId ? item.addressee : item.requester;
 
         if (friend) {
-          onAddFriend({ name: friend.name, email: friend.email, phone: friend.phone });
+          onAddFriend({ name: friend.name, email: friend.email, phone: friend.phone, avatarUri: friend.avatar_url ?? undefined });
         }
       });
   };
