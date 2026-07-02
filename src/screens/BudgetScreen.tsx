@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import AppCard from '../components/AppCard';
+import AmountCard from '../components/AmountCard';
 import CategoryProgressBar from '../components/CategoryProgressBar';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
 import { AppData, BudgetSummary, ScreenKey } from '../types';
-import { colors, gradients, radii } from '../theme';
+import { colors, radii } from '../theme';
 import { getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal } from '../utils/calculations';
 import { chf, monthYearLabel } from '../utils/format';
 
@@ -24,45 +24,40 @@ export default function BudgetScreen({
 
   return (
     <View style={styles.stack}>
-      <Header title="Budget" subtitle={monthYearLabel()} />
-      <LinearGradient colors={gradients.hero} style={styles.heroCard}>
-        <Text style={styles.heroEyebrow}>Monatsstatus</Text>
-        <Text style={styles.heroAmount}>{monthly.balance >= 0 ? '+' : '-'} {chf(Math.abs(monthly.balance))}</Text>
-        <Text style={styles.heroCopy}>Saldo aus Einnahmen und Ausgaben im aktuellen Monat.</Text>
-        <View style={styles.heroStats}>
-          <View style={styles.heroStat}>
-            <Text style={styles.heroStatLabel}>Verfügbar gesamt</Text>
-            <Text style={styles.heroStatValue}>{chf(summary.available)}</Text>
+      <Header title="Budgetübersicht" subtitle={monthYearLabel()} />
+      <AmountCard
+        label="Verfügbares Budget"
+        amount={summary.available}
+        stats={[
+          { label: 'Einnahmen', value: monthly.income, tone: 'positive' },
+          { label: 'Ausgaben', value: -monthly.expenses, tone: 'negative' },
+          { label: 'Offen', value: summary.openBalance, tone: summary.openBalance >= 0 ? 'positive' : 'negative' }
+        ]}
+      />
+      <AppCard>
+        <Text style={styles.sectionTitle}>Dieser Monat</Text>
+        <View style={styles.monthlyRow}>
+          <View style={[styles.monthlyCard, styles.monthlyIncome]}>
+            <Text style={styles.monthlyLabel}>Einnahmen</Text>
+            <Text style={[styles.monthlyValue, styles.incomeValue]}>{chf(monthly.income)}</Text>
           </View>
-          <View style={styles.heroStat}>
-            <Text style={styles.heroStatLabel}>Offen</Text>
-            <Text style={styles.heroStatValue}>{summary.openBalance >= 0 ? '+' : '-'} {chf(Math.abs(summary.openBalance))}</Text>
+          <View style={[styles.monthlyCard, styles.monthlyExpense]}>
+            <Text style={styles.monthlyLabel}>Ausgaben</Text>
+            <Text style={[styles.monthlyValue, styles.expenseValue]}>{chf(monthly.expenses)}</Text>
           </View>
         </View>
-      </LinearGradient>
-      <View style={styles.cardRow}>
-        <AppCard style={styles.statCard}>
-          <Text style={styles.cardEyebrow}>Monatseinnahmen</Text>
-          <Text style={styles.positiveValue}>{chf(monthly.income)}</Text>
-          <Text style={styles.cardMeta}>{monthly.transactionCount} Buchungen im Fokus</Text>
-        </AppCard>
-        <AppCard style={styles.statCard}>
-          <Text style={styles.cardEyebrow}>Monatsausgaben</Text>
-          <Text style={styles.negativeValue}>{chf(monthly.expenses)}</Text>
-          <Text style={styles.cardMeta}>{monthly.categoryCount} Kategorien aktiv</Text>
-        </AppCard>
-      </View>
+      </AppCard>
       <AppCard>
-        <Text style={styles.sectionTitle}>Kategorie-Fokus</Text>
+        <Text style={styles.sectionTitle}>Ausgaben nach Kategorien</Text>
         {categoryProgress.length ? (
           <View style={styles.progressList}>
-            {categoryProgress.slice(0, 3).map(item => (
+            {categoryProgress.slice(0, 4).map(item => (
               <CategoryProgressBar
                 key={item.label}
                 label={item.label}
                 amount={item.amount}
-                total={monthly.expenses}
-                helper={`${item.transactionCount} Ausgabe${item.transactionCount === 1 ? '' : 'n'}`}
+                total={monthly.expenses || 1}
+                helper={`${item.transactionCount} Buchung${item.transactionCount === 1 ? '' : 'en'}`}
               />
             ))}
           </View>
@@ -74,46 +69,31 @@ export default function BudgetScreen({
           </View>
         )}
       </AppCard>
-      <View style={styles.cardRow}>
-        <AppCard style={styles.categoryCard}>
-          <Text style={styles.sectionTitle}>Ausgaben nach Kategorien</Text>
-          {categoryProgress.length ? (
-            <View style={styles.categoryList}>
-              {categoryProgress.map(item => (
-                <View key={item.label} style={styles.categoryRow}>
-                  <View style={styles.categoryInfo}>
-                    <Text style={styles.categoryLabel}>{item.label}</Text>
-                    <Text style={styles.categoryMeta}>{item.transactionCount} Buchung{item.transactionCount === 1 ? '' : 'en'}</Text>
-                  </View>
-                  <View style={styles.categoryValues}>
-                    <Text style={styles.categoryAmount}>{chf(item.amount)}</Text>
-                    <Text style={styles.categoryShare}>{Math.round(item.percentage * 100)}%</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          ) : (
-            <Text style={styles.emptyCopy}>Noch keine Kategorien vorhanden.</Text>
-          )}
+      <View style={styles.bottomRow}>
+        <AppCard style={styles.flexCard}>
+          <Text style={styles.sectionTitle}>Monatsstatus</Text>
+          <View style={styles.snapshotRow}>
+            <Snapshot label="Saldo" value={monthly.balance} positive={monthly.balance >= 0} />
+            <Snapshot label="Buchungen" value={monthly.transactionCount} />
+            <Snapshot label="Kategorien" value={monthly.categoryCount} />
+          </View>
         </AppCard>
-        <AppCard style={styles.categoryCard}>
+        <AppCard style={styles.flexCard}>
           <Text style={styles.sectionTitle}>Sparziel</Text>
-          <View style={styles.savingsCard}>
-            <Text style={styles.savingsEyebrow}>{savingsGoal.title}</Text>
-            <Text style={styles.savingsAmount}>{chf(savingsGoal.savedAmount)}</Text>
-            <Text style={styles.savingsCopy}>vom Ziel {chf(savingsGoal.targetAmount)} bereits verfügbar</Text>
-            <View style={styles.savingsTrack}>
-              <View style={[styles.savingsFill, { width: `${savingsGoal.progress * 100}%` }]} />
+          <Text style={styles.goalTitle}>{savingsGoal.title}</Text>
+          <Text style={styles.goalAmount}>{chf(savingsGoal.savedAmount)}</Text>
+          <Text style={styles.goalCopy}>von {chf(savingsGoal.targetAmount)} bereits verfügbar</Text>
+          <View style={styles.goalTrack}>
+            <View style={[styles.goalFill, { width: `${Math.max(8, savingsGoal.progress * 100)}%` }]} />
+          </View>
+          <View style={styles.goalMetaRow}>
+            <View style={styles.goalMetaCard}>
+              <Text style={styles.goalMetaLabel}>Noch offen</Text>
+              <Text style={styles.goalMetaValue}>{chf(savingsGoal.remainingAmount)}</Text>
             </View>
-            <View style={styles.savingsStats}>
-              <View style={styles.savingsStat}>
-                <Text style={styles.savingsLabel}>Noch offen</Text>
-                <Text style={styles.savingsValue}>{chf(savingsGoal.remainingAmount)}</Text>
-              </View>
-              <View style={styles.savingsStat}>
-                <Text style={styles.savingsLabel}>Monatlich möglich</Text>
-                <Text style={styles.savingsValue}>{chf(savingsGoal.monthlyContribution)}</Text>
-              </View>
+            <View style={styles.goalMetaCard}>
+              <Text style={styles.goalMetaLabel}>Monatlich möglich</Text>
+              <Text style={styles.goalMetaValue}>{chf(savingsGoal.monthlyContribution)}</Text>
             </View>
           </View>
         </AppCard>
@@ -122,184 +102,73 @@ export default function BudgetScreen({
   );
 }
 
+function Snapshot({ label, value, positive }: { label: string; value: number; positive?: boolean }) {
+  return (
+    <View style={styles.snapshotCard}>
+      <Text style={styles.snapshotLabel}>{label}</Text>
+      <Text style={[styles.snapshotValue, positive === undefined ? null : positive ? styles.incomeValue : styles.expenseValue]}>
+        {typeof value === 'number' && Math.abs(value) > 999 ? chf(Math.abs(value)) : String(value)}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  stack: {
-    gap: 16
-  },
-  heroCard: {
+  stack: { gap: 18 },
+  sectionTitle: { color: colors.navy, fontSize: 19, fontWeight: '900' },
+  monthlyRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  monthlyCard: {
+    flexGrow: 1,
+    flexBasis: 180,
     borderRadius: radii.lg,
-    padding: 22,
+    padding: 18,
     gap: 8
   },
-  heroEyebrow: {
-    color: '#D7EDF3',
-    fontWeight: '700'
-  },
-  heroAmount: {
-    color: colors.white,
-    fontSize: 34,
-    fontWeight: '900'
-  },
-  heroCopy: {
-    color: '#E8F7FB',
-    fontWeight: '600',
-    lineHeight: 20
-  },
-  heroStats: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 10
-  },
-  heroStat: {
-    flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+  monthlyIncome: { backgroundColor: colors.greenSoft },
+  monthlyExpense: { backgroundColor: colors.orangeSoft },
+  monthlyLabel: { color: colors.textSoft, fontWeight: '700' },
+  monthlyValue: { fontSize: 30, fontWeight: '900' },
+  incomeValue: { color: colors.green },
+  expenseValue: { color: colors.orange },
+  progressList: { gap: 16 },
+  emptyState: { gap: 12 },
+  emptyTitle: { color: colors.text, fontWeight: '800' },
+  emptyCopy: { color: colors.textSoft, lineHeight: 20 },
+  bottomRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  flexCard: { flexGrow: 1, flexBasis: 280 },
+  snapshotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  snapshotCard: {
+    flexGrow: 1,
+    flexBasis: 120,
+    backgroundColor: colors.cardMuted,
     borderRadius: radii.md,
     padding: 14,
-    gap: 4
+    gap: 6
   },
-  heroStatLabel: {
-    color: '#D7EDF3',
-    fontSize: 12,
-    fontWeight: '700'
-  },
-  heroStatValue: {
-    color: colors.white,
-    fontWeight: '900'
-  },
-  cardRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12
-  },
-  statCard: {
-    flexGrow: 1,
-    flexBasis: 220
-  },
-  categoryCard: {
-    flexGrow: 1,
-    flexBasis: 280
-  },
-  cardEyebrow: {
-    color: colors.textSoft,
-    fontWeight: '700'
-  },
-  positiveValue: {
-    color: colors.green,
-    fontSize: 28,
-    fontWeight: '900'
-  },
-  negativeValue: {
-    color: colors.orange,
-    fontSize: 28,
-    fontWeight: '900'
-  },
-  cardMeta: {
-    color: colors.muted,
-    fontWeight: '700'
-  },
-  sectionTitle: {
-    color: colors.navy,
-    fontSize: 18,
-    fontWeight: '900'
-  },
-  progressList: {
-    gap: 16
-  },
-  categoryList: {
-    gap: 14
-  },
-  categoryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border
-  },
-  categoryInfo: {
-    flex: 1,
-    gap: 2
-  },
-  categoryLabel: {
-    color: colors.text,
-    fontWeight: '800'
-  },
-  categoryMeta: {
-    color: colors.muted,
-    fontSize: 12,
-    fontWeight: '700'
-  },
-  categoryValues: {
-    alignItems: 'flex-end',
-    gap: 2
-  },
-  categoryAmount: {
-    color: colors.navy,
-    fontWeight: '900'
-  },
-  categoryShare: {
-    color: colors.orange,
-    fontSize: 12,
-    fontWeight: '800'
-  },
-  savingsCard: {
-    gap: 10
-  },
-  savingsEyebrow: {
-    color: colors.textSoft,
-    fontWeight: '700'
-  },
-  savingsAmount: {
-    color: colors.green,
-    fontSize: 30,
-    fontWeight: '900'
-  },
-  savingsCopy: {
-    color: colors.textSoft,
-    lineHeight: 20
-  },
-  savingsTrack: {
+  snapshotLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  snapshotValue: { color: colors.navy, fontSize: 22, fontWeight: '900' },
+  goalTitle: { color: colors.textSoft, fontWeight: '700' },
+  goalAmount: { color: colors.green, fontSize: 32, fontWeight: '900' },
+  goalCopy: { color: colors.textSoft, lineHeight: 20 },
+  goalTrack: {
     height: 12,
     borderRadius: radii.pill,
     backgroundColor: colors.greenSoft,
     overflow: 'hidden'
   },
-  savingsFill: {
+  goalFill: {
     height: '100%',
     backgroundColor: colors.green,
     borderRadius: radii.pill
   },
-  savingsStats: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 4
-  },
-  savingsStat: {
+  goalMetaRow: { flexDirection: 'row', gap: 12, marginTop: 6 },
+  goalMetaCard: {
     flex: 1,
     backgroundColor: colors.cardMuted,
     borderRadius: radii.md,
     padding: 14,
     gap: 4
   },
-  savingsLabel: {
-    color: colors.muted,
-    fontSize: 12,
-    fontWeight: '700'
-  },
-  savingsValue: {
-    color: colors.navy,
-    fontWeight: '900'
-  },
-  emptyState: {
-    gap: 12
-  },
-  emptyTitle: {
-    color: colors.text,
-    fontWeight: '800'
-  },
-  emptyCopy: {
-    color: colors.textSoft,
-    lineHeight: 20
-  }
+  goalMetaLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  goalMetaValue: { color: colors.navy, fontWeight: '900' }
 });

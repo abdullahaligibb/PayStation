@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   button: {
     paddingVertical: 15,
     paddingHorizontal: 18,
-    borderRadius: radii.md,
+    borderRadius: radii.lg,
     alignItems: 'center',
     borderWidth: 1
   },
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     ...shadow
   },
   secondary: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.cardMuted,
     borderColor: colors.borderStrong
   },
   danger: { backgroundColor: colors.red, borderColor: colors.red },
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.aqua,
     borderColor: colors.teal
   },
-  text: { color: 'white', fontWeight: '800' },
+  text: { color: 'white', fontWeight: '800', fontSize: 15 },
   secondaryText: { color: colors.navy },
   ghostText: { color: colors.text },
   tonalText: { color: colors.navy }
