@@ -6,8 +6,12 @@ import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
 import { Friend, User } from '../types';
 import { colors, shadow } from '../theme';
+import { splitBill } from '../utils/calculations';
+import { chf } from '../utils/format';
 
-export default function ScanScreen({ user, friends }: { user: User; friends: Friend[] }) {
+type SharedBillPayload = { totalAmount: number; description: string; payerId: string; participantIds: string[] };
+
+export default function ScanScreen({ user, friends, onSaveBill }: { user: User; friends: Friend[]; onSaveBill?: (payload: SharedBillPayload) => void }) {
   const people = [{ id: user.id, name: user.name }, ...friends];
   const [detectedAmount, setDetectedAmount] = useState<number | null>(null);
   const [participantIds, setParticipantIds] = useState<string[]>([user.id]);
@@ -15,6 +19,14 @@ export default function ScanScreen({ user, friends }: { user: User; friends: Fri
   const simulateScan = () => setDetectedAmount(Math.round((20 + Math.random() * 100) * 100) / 100);
   const toggleParticipant = (id: string) =>
     setParticipantIds(current => (current.includes(id) ? current.filter(personId => personId !== id) : [...current, id]));
+  const canSave = detectedAmount !== null && participantIds.length >= 2 && participantIds.includes(payerId);
+  const saveBill = () => {
+    if (detectedAmount === null || participantIds.length < 2 || !participantIds.includes(payerId)) return;
+    onSaveBill?.({ totalAmount: detectedAmount, description: 'Gescannte Rechnung', payerId, participantIds });
+    setDetectedAmount(null);
+    setParticipantIds([user.id]);
+    setPayerId(user.id);
+  };
   return (
     <View style={styles.stack}>
       <Header title="Rechnung scannen" subtitle="Beleg erfassen und aufteilen" />
@@ -57,6 +69,12 @@ export default function ScanScreen({ user, friends }: { user: User; friends: Fri
               })}
             </View>
           </AppCard>
+          {canSave && detectedAmount !== null ? (
+            <Text style={styles.splitHint}>Aufteilung: {chf(splitBill(detectedAmount, participantIds.length))} pro Person</Text>
+          ) : (
+            <Text style={styles.splitHint}>Wähle mindestens zwei Personen und den Zahler.</Text>
+          )}
+          <PrimaryButton onPress={saveBill} variant={canSave ? 'primary' : 'secondary'}>Als gemeinsame Rechnung speichern</PrimaryButton>
         </>
       ) : null}
     </View>
@@ -78,5 +96,6 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: '#E8EEF4' },
   chipActive: { backgroundColor: colors.navy },
   chipText: { color: colors.muted, fontWeight: '800' },
-  chipTextActive: { color: 'white' }
+  chipTextActive: { color: 'white' },
+  splitHint: { color: colors.muted, fontWeight: '600', textAlign: 'center' }
 });
