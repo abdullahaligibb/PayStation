@@ -321,7 +321,15 @@ function ScreenContent({
   }
 
   if (screen === 'paymap') {
-    return <PayMapScreen onlineUserId={onlineUserId} localFriends={data.friends} openAmounts={data.openAmounts} />;
+    return (
+      <PayMapScreen
+        onlineUserId={onlineUserId}
+        localFriends={data.friends}
+        openAmounts={data.openAmounts}
+        radarActive={data.user.preferences.payMapRadarEnabled}
+        onRadarActiveChange={nextValue => onSavePreferences({ payMapRadarEnabled: nextValue })}
+      />
+    );
   }
 
   if (screen === 'qr') {

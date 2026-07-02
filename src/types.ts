@@ -21,6 +21,7 @@ export interface User {
 export interface UserPreferences {
   locationSharingEnabled: boolean;
   notificationsEnabled: boolean;
+  payMapRadarEnabled: boolean;
 }
 
 export interface Friend {

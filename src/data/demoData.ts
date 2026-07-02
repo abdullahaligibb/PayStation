@@ -10,7 +10,8 @@ export const demoData: AppData = {
     showOnMap: false,
     preferences: {
       locationSharingEnabled: false,
-      notificationsEnabled: true
+      notificationsEnabled: true,
+      payMapRadarEnabled: true
     }
   },
   friends: [
