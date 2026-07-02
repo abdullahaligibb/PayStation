@@ -1,36 +1,23 @@
 import * as Clipboard from 'expo-clipboard';
+import QRCode from 'qrcode';
 import { useMemo, useState } from 'react';
-import { Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
-import { Friend, OpenAmount } from '../types';
 import { colors, radii } from '../theme';
+import { Friend, OpenAmount } from '../types';
 import { chf } from '../utils/format';
 
-const qrPattern = [
-  '111111001001111111',
-  '100001101101100001',
-  '101101001001101101',
-  '101101111101101101',
-  '101101001001101101',
-  '100001101101100001',
-  '111111101001111111',
-  '000000010100000000',
-  '101011110111100101',
-  '010110001100011010',
-  '111001110011001111',
-  '000110010100110000',
-  '111111001101111111',
-  '100001111000100001',
-  '101101001111101101',
-  '101101110001101101',
-  '101101011100101101',
-  '100001100011100001',
-  '111111001101111111'
-];
-
-export default function QRPayScreen({ openAmounts, friends }: { openAmounts: OpenAmount[]; friends: Friend[] }) {
+export default function QRPayScreen({
+  openAmounts,
+  friends,
+  userPhone
+}: {
+  openAmounts: OpenAmount[];
+  friends: Friend[];
+  userPhone: string;
+}) {
   const receivables = useMemo(
     () => openAmounts.filter(item => item.status === 'open' && item.direction === 'receivable'),
     [openAmounts]
@@ -39,41 +26,52 @@ export default function QRPayScreen({ openAmounts, friends }: { openAmounts: Ope
   const [feedback, setFeedback] = useState('');
   const selectedOpenAmount = receivables.find(item => item.id === selectedId) ?? null;
   const friendName = (id: string) => friends.find(friend => friend.id === id)?.name ?? 'Unbekannt';
+  const normalizedPhone = normalizePhone(userPhone);
 
   const paymentLink = selectedOpenAmount
-    ? buildPaymentLink({
+    ? buildTwintLink({
         amount: selectedOpenAmount.amount,
-        friendName: friendName(selectedOpenAmount.friendId),
+        recipientPhone: normalizedPhone,
         reason: selectedOpenAmount.reason
       })
     : '';
+  const qrCells = useMemo(() => createQrCells(paymentLink), [paymentLink]);
 
   const copyLink = async () => {
-    if (!paymentLink) {
-      return;
-    }
+    if (!paymentLink) return;
 
     await Clipboard.setStringAsync(paymentLink);
-    setFeedback('Zahlungslink kopiert.');
+    setFeedback('TWINT-Link kopiert.');
+  };
+
+  const openTwint = async () => {
+    if (!paymentLink) return;
+
+    try {
+      await Linking.openURL(paymentLink);
+      setFeedback('TWINT wird geöffnet.');
+    } catch {
+      setFeedback('TWINT konnte nicht direkt geöffnet werden. Link wurde kopiert.');
+      await Clipboard.setStringAsync(paymentLink);
+    }
   };
 
   const shareLink = async () => {
-    if (!paymentLink) {
-      return;
-    }
+    if (!paymentLink || !selectedOpenAmount) return;
 
     await Share.share({
-      message: `PayStation QR-Pay für ${friendName(selectedOpenAmount!.friendId)}: ${paymentLink}`
+      message: `TWINT-Zahlung an ${normalizedPhone} für ${friendName(selectedOpenAmount.friendId)}: ${paymentLink}`
     });
     setFeedback('Teilen geöffnet.');
   };
 
   return (
     <View style={styles.stack}>
-      <Header title="QR-Pay" subtitle="Zahlung für offene Forderungen vorbereiten" />
+      <Header title="QR-Pay" subtitle="TWINT-Link für offene Forderungen" />
       <AppCard>
-        <Text style={styles.sectionTitle}>Zahlungsbasis</Text>
-        <Text style={styles.sectionCopy}>Wähle einen offenen Betrag aus, damit QR-Pay die passende Forderung vorbereiten kann.</Text>
+        <Text style={styles.sectionTitle}>Offene Forderung wählen</Text>
+        <Text style={styles.sectionCopy}>QR-Pay nutzt deine Telefonnummer aus dem Profil und erstellt daraus einen TWINT-Zahlungslink.</Text>
+        {!normalizedPhone ? <Text style={styles.warningText}>Bitte speichere zuerst deine Telefonnummer im Profil.</Text> : null}
         {receivables.length ? (
           <View style={styles.optionList}>
             {receivables.map(item => {
@@ -94,19 +92,14 @@ export default function QRPayScreen({ openAmounts, friends }: { openAmounts: Ope
         )}
       </AppCard>
       <AppCard>
-        <Text style={styles.sectionTitle}>QR-Code Platzhalter</Text>
-        {selectedOpenAmount ? (
+        <Text style={styles.sectionTitle}>TWINT QR-Code</Text>
+        {selectedOpenAmount && normalizedPhone ? (
           <View style={styles.previewWrap}>
             <View style={styles.qrShell}>
-              <View style={styles.qrGrid}>
-                {qrPattern.flatMap((row, rowIndex) =>
-                  row.split('').map((cell, cellIndex) => (
-                    <View
-                      key={`${rowIndex}-${cellIndex}`}
-                      style={[styles.qrCell, cell === '1' ? styles.qrCellDark : styles.qrCellLight]}
-                    />
-                  ))
-                )}
+              <View style={[styles.qrGrid, { width: qrCells.size * 7, height: qrCells.size * 7 }]}>
+                {qrCells.cells.map((cell, index) => (
+                  <View key={index} style={[styles.qrCell, cell ? styles.qrCellDark : styles.qrCellLight]} />
+                ))}
               </View>
             </View>
             <Text style={styles.previewTitle}>{friendName(selectedOpenAmount.friendId)}</Text>
@@ -114,22 +107,23 @@ export default function QRPayScreen({ openAmounts, friends }: { openAmounts: Ope
             <Text style={styles.previewCopy}>{selectedOpenAmount.reason}</Text>
           </View>
         ) : (
-          <Text style={styles.emptyText}>Wähle oben eine Forderung aus, damit der QR-Platzhalter angezeigt werden kann.</Text>
+          <Text style={styles.emptyText}>Wähle oben eine Forderung aus und hinterlege deine Telefonnummer im Profil.</Text>
         )}
       </AppCard>
       <AppCard>
-        <Text style={styles.sectionTitle}>Zahlungslink</Text>
-        {selectedOpenAmount ? (
+        <Text style={styles.sectionTitle}>TWINT-Link</Text>
+        {selectedOpenAmount && normalizedPhone ? (
           <>
             <View style={styles.summaryCard}>
-              <Text style={styles.summaryLabel}>Empfänger</Text>
-              <Text style={styles.summaryValue}>{friendName(selectedOpenAmount.friendId)}</Text>
+              <Text style={styles.summaryLabel}>Empfängernummer</Text>
+              <Text style={styles.summaryValue}>{normalizedPhone}</Text>
               <Text style={styles.summaryLabel}>Link</Text>
               <Text style={styles.linkText}>{paymentLink}</Text>
             </View>
             {feedback ? <Text style={styles.feedback}>{feedback}</Text> : null}
             <View style={styles.actionRow}>
-              <PrimaryButton onPress={copyLink}>Link kopieren</PrimaryButton>
+              <PrimaryButton onPress={openTwint}>In TWINT öffnen</PrimaryButton>
+              <PrimaryButton onPress={copyLink} variant="secondary">Link kopieren</PrimaryButton>
               <PrimaryButton onPress={shareLink} variant="secondary">Teilen</PrimaryButton>
             </View>
           </>
@@ -141,14 +135,38 @@ export default function QRPayScreen({ openAmounts, friends }: { openAmounts: Ope
   );
 }
 
-function buildPaymentLink({ amount, friendName, reason }: { amount: number; friendName: string; reason: string }) {
+function buildTwintLink({ amount, recipientPhone, reason }: { amount: number; recipientPhone: string; reason: string }) {
   const params = new URLSearchParams({
+    phone: recipientPhone,
     amount: amount.toFixed(2),
-    contact: friendName,
-    reason
+    message: reason
   });
 
-  return `https://paystation.local/pay?${params.toString()}`;
+  return `twint://payment?${params.toString()}`;
+}
+
+function normalizePhone(phone: string) {
+  const trimmed = phone.trim();
+
+  if (!trimmed) return '';
+
+  if (trimmed.startsWith('+')) {
+    return `+${trimmed.replace(/\D/g, '')}`;
+  }
+
+  return trimmed.replace(/\D/g, '');
+}
+
+function createQrCells(value: string) {
+  if (!value) {
+    return { size: 0, cells: [] as boolean[] };
+  }
+
+  const qr = QRCode.create(value, { errorCorrectionLevel: 'M' });
+  return {
+    size: qr.modules.size,
+    cells: Array.from(qr.modules.data, cell => Boolean(cell))
+  };
 }
 
 const styles = StyleSheet.create({
@@ -163,6 +181,10 @@ const styles = StyleSheet.create({
   sectionCopy: {
     color: colors.textSoft,
     lineHeight: 20
+  },
+  warningText: {
+    color: colors.orange,
+    fontWeight: '800'
   },
   optionList: {
     gap: 12
@@ -218,13 +240,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border
   },
   qrGrid: {
-    width: 228,
     flexDirection: 'row',
     flexWrap: 'wrap'
   },
   qrCell: {
-    width: 12,
-    height: 12
+    width: 7,
+    height: 7
   },
   qrCellDark: {
     backgroundColor: colors.navyDeep
