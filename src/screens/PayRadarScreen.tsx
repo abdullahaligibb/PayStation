@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import { Friend, OpenAmount } from '../types';
@@ -12,9 +13,17 @@ const MARKER_HALF = 16;
 
 export default function PayRadarScreen({ friends, openAmounts }: { friends: Friend[]; openAmounts: OpenAmount[] }) {
   const radarFriends = buildRadarFriends(friends, openAmounts);
+  const [active, setActive] = useState(true);
   return (
     <View style={styles.stack}>
       <Header title="PayRadar" subtitle="Freunde in der Nähe" />
+      <View style={styles.toolbar}>
+        <TouchableOpacity style={[styles.activePill, active ? styles.activePillOn : styles.activePillOff]} onPress={() => setActive(value => !value)}>
+          <Text style={[styles.activePillText, active ? styles.activePillTextOn : styles.activePillTextOff]}>{active ? '📶 Aktiv' : 'Inaktiv'}</Text>
+        </TouchableOpacity>
+      </View>
+      {active ? (
+        <>
       <View style={styles.radarCard}>
         <View style={styles.ringOuter}>
           <View style={styles.ringMiddle}>
@@ -65,6 +74,12 @@ export default function PayRadarScreen({ friends, openAmounts }: { friends: Frie
           </View>
         ))}
       </AppCard>
+        </>
+      ) : (
+        <AppCard>
+          <Text style={styles.offText}>PayRadar ist ausgeschaltet. Aktiviere es, um Freunde in der Nähe zu sehen.</Text>
+        </AppCard>
+      )}
     </View>
   );
 }
@@ -96,5 +111,13 @@ const styles = StyleSheet.create({
   listAmount: { fontWeight: '900' },
   amountReceivable: { color: colors.green },
   amountPayable: { color: colors.orange },
-  amountSettled: { color: colors.muted }
+  amountSettled: { color: colors.muted },
+  toolbar: { flexDirection: 'row', justifyContent: 'flex-end' },
+  activePill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
+  activePillOn: { backgroundColor: colors.green },
+  activePillOff: { backgroundColor: '#E8EEF4' },
+  activePillText: { fontWeight: '800' },
+  activePillTextOn: { color: 'white' },
+  activePillTextOff: { color: colors.muted },
+  offText: { color: colors.muted, fontWeight: '600', lineHeight: 20 }
 });
