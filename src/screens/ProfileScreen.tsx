@@ -5,8 +5,8 @@ import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
 import SettingsToggle from '../components/SettingsToggle';
-import { AppData, BudgetSummary, User } from '../types';
 import { colors, radii } from '../theme';
+import { AppData, BudgetSummary, User } from '../types';
 import { chf } from '../utils/format';
 
 export default function ProfileScreen({
@@ -14,13 +14,17 @@ export default function ProfileScreen({
   data,
   summary,
   onSave,
-  onSavePreferences
+  onSaveMapConsent,
+  onSavePreferences,
+  onLogout
 }: {
   user: User;
   data: AppData;
   summary: BudgetSummary;
-  onSave: (profile: { name: string; email: string; phone: string; avatarUri?: string }) => void;
+  onSave: (profile: { name: string; email: string; phone: string; avatarUri?: string; showOnMap?: boolean }) => Promise<void>;
+  onSaveMapConsent: (showOnMap: boolean) => void;
   onSavePreferences: (preferences: Partial<User['preferences']>) => void;
+  onLogout: () => void;
 }) {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
@@ -28,6 +32,7 @@ export default function ProfileScreen({
   const [avatarUri, setAvatarUri] = useState(user.avatarUri);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setName(user.name);
@@ -36,31 +41,7 @@ export default function ProfileScreen({
     setAvatarUri(user.avatarUri);
   }, [user.avatarUri, user.email, user.name, user.phone]);
 
-  const pickImage = async (source: 'camera' | 'library') => {
-    const permission = source === 'camera'
-      ? await ImagePicker.requestCameraPermissionsAsync()
-      : await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permission.granted) {
-      setError(source === 'camera' ? 'Kamera-Zugriff wurde nicht erlaubt.' : 'Galerie-Zugriff wurde nicht erlaubt.');
-      setSaved('');
-      return;
-    }
-
-    const result = source === 'camera'
-      ? await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.8 })
-      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
-
-    if (!result.canceled) {
-      const nextAvatarUri = result.assets[0]?.uri;
-      setAvatarUri(nextAvatarUri);
-      onSave({ name: name.trim(), email: email.trim(), phone: phone.trim(), avatarUri: nextAvatarUri });
-      setError('');
-      setSaved('Profilbild erfolgreich hochgeladen.');
-    }
-  };
-
-  const handleSave = () => {
+  const saveProfile = async (nextAvatarUri = avatarUri, successMessage = 'Profil gespeichert.') => {
     const nextName = name.trim();
     const nextEmail = email.trim();
     const nextPhone = phone.trim();
@@ -84,9 +65,41 @@ export default function ProfileScreen({
       return;
     }
 
-    onSave({ name: nextName, email: nextEmail, phone: nextPhone, avatarUri });
+    setSaving(true);
     setError('');
-    setSaved('Profil gespeichert.');
+    setSaved('');
+
+    try {
+      await onSave({ name: nextName, email: nextEmail, phone: nextPhone, avatarUri: nextAvatarUri });
+      setSaved(successMessage);
+    } catch (saveError) {
+      const message = saveError instanceof Error ? saveError.message : 'Unbekannter Fehler';
+      setError(`Profil konnte nicht in Supabase gespeichert werden: ${message}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const pickImage = async (source: 'camera' | 'library') => {
+    const permission = source === 'camera'
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      setError(source === 'camera' ? 'Kamera-Zugriff wurde nicht erlaubt.' : 'Galerie-Zugriff wurde nicht erlaubt.');
+      setSaved('');
+      return;
+    }
+
+    const result = source === 'camera'
+      ? await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.8 })
+      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+
+    if (!result.canceled) {
+      const nextAvatarUri = result.assets[0]?.uri;
+      setAvatarUri(nextAvatarUri);
+      await saveProfile(nextAvatarUri, 'Profilbild erfolgreich hochgeladen.');
+    }
   };
 
   const displayName = user.name || 'Neuer Nutzer';
@@ -131,7 +144,7 @@ export default function ProfileScreen({
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {saved ? <Text style={styles.saved}>{saved}</Text> : null}
         <View style={styles.actions}>
-          <PrimaryButton onPress={handleSave}>Profil speichern</PrimaryButton>
+          <PrimaryButton onPress={() => saveProfile()}>{saving ? 'Speichert...' : 'Profil speichern'}</PrimaryButton>
           <PrimaryButton
             onPress={() => {
               setName(user.name);
@@ -162,6 +175,12 @@ export default function ProfileScreen({
           <Text style={styles.sectionCopy}>Steuere hier die wichtigsten Freigaben für Profil und Alltag.</Text>
           <View style={styles.toggleList}>
             <SettingsToggle
+              title="Auf PayMap anzeigen"
+              description="Teilt deinen Standort nur mit akzeptierten Freunden, wenn du zustimmst."
+              value={user.showOnMap}
+              onToggle={onSaveMapConsent}
+            />
+            <SettingsToggle
               title="Standortfreigabe"
               description="Erlaubt lokale Features rund um Treffpunkte und gemeinsame Zahlungen."
               value={user.preferences.locationSharingEnabled}
@@ -183,6 +202,7 @@ export default function ProfileScreen({
           <AccountRow label="Speicherung" value="Lokal auf diesem Gerät" />
           <AccountRow label="Status" value={user.profileComplete ? 'Aktiv' : 'Unvollständig'} />
         </View>
+        <PrimaryButton variant="secondary" onPress={onLogout}>Ausloggen</PrimaryButton>
       </AppCard>
     </View>
   );

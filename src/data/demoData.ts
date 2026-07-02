@@ -7,6 +7,7 @@ export const demoData: AppData = {
     email: 'abdullah@paystation.ch',
     phone: '+41 79 123 45 67',
     profileComplete: true,
+    showOnMap: false,
     preferences: {
       locationSharingEnabled: false,
       notificationsEnabled: true

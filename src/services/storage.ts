@@ -20,7 +20,7 @@ export async function loadAppData(): Promise<AppData> {
 }
 
 export async function saveAppData(data: AppData): Promise<void> {
-  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(withoutLocalFinancialData(data)));
 }
 
 export async function resetDemoData(): Promise<AppData> {
@@ -40,6 +40,7 @@ function normalizeAppData(data: Partial<AppData>): AppData {
         ...initialAppData.user.preferences,
         ...user?.preferences
       },
+      showOnMap: user?.showOnMap ?? false,
       profileComplete: Boolean(user?.name && user?.email && user?.phone)
     },
     friends: (data.friends ?? [])
@@ -51,8 +52,17 @@ function normalizeAppData(data: Partial<AppData>): AppData {
         status: friend.status ?? 'accepted',
         createdAt: friend.createdAt ?? new Date().toISOString()
       })),
-    transactions: data.transactions ?? [],
-    sharedBills: data.sharedBills ?? [],
-    openAmounts: data.openAmounts ?? []
+    transactions: [],
+    sharedBills: [],
+    openAmounts: []
+  };
+}
+
+function withoutLocalFinancialData(data: AppData): AppData {
+  return {
+    ...data,
+    transactions: [],
+    sharedBills: [],
+    openAmounts: []
   };
 }

@@ -97,7 +97,7 @@ export function upsertTransaction(data: AppData, transaction: Transaction): AppD
   };
 }
 
-export function updateUserProfile(data: AppData, profile: { name: string; email: string; phone: string; avatarUri?: string }): AppData {
+export function updateUserProfile(data: AppData, profile: { name: string; email: string; phone: string; avatarUri?: string; showOnMap?: boolean }): AppData {
   const name = profile.name.trim();
   const email = profile.email.trim().toLowerCase();
   const phone = profile.phone.trim();
@@ -110,7 +110,18 @@ export function updateUserProfile(data: AppData, profile: { name: string; email:
       email,
       phone,
       avatarUri: profile.avatarUri,
+      showOnMap: profile.showOnMap ?? data.user.showOnMap,
       profileComplete: Boolean(name && email && phone)
+    }
+  };
+}
+
+export function updateUserMapConsent(data: AppData, showOnMap: boolean): AppData {
+  return {
+    ...data,
+    user: {
+      ...data.user,
+      showOnMap
     }
   };
 }

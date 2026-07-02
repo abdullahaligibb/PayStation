@@ -1,25 +1,34 @@
-﻿import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
+import { Session } from '@supabase/supabase-js';
+import * as Location from 'expo-location';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import NavIcon from './src/components/NavIcon';
+import { initialAppData } from './src/data/initialData';
 import { appScreens } from './src/navigation/screens';
+import AuthScreen from './src/screens/AuthScreen';
 import BudgetScreen from './src/screens/BudgetScreen';
 import FriendsScreen from './src/screens/FriendsScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import OpenAmountsScreen from './src/screens/OpenAmountsScreen';
+import PayMapScreen from './src/screens/PayMapScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import QRPayScreen from './src/screens/QRPayScreen';
 import TransactionScreen from './src/screens/TransactionScreen';
 import { loadAppData, saveAppData } from './src/services/storage';
+import { supabase } from './src/services/supabase';
+import { getRemoteProfile, updateRemoteLocation, updateRemoteMapConsent, uploadRemoteAvatar, upsertRemoteProfile } from './src/services/supabaseData';
 import { colors } from './src/theme';
 import { AppData, BudgetSummary, CaptureDraft, OpenAmount, ScreenKey, Transaction } from './src/types';
-import { addFriend, getBudgetSummary, updateUserPreferences, updateUserProfile, upsertTransaction } from './src/utils/calculations';
+import { addFriend, getBudgetSummary, updateUserMapConsent, updateUserPreferences, updateUserProfile, upsertTransaction } from './src/utils/calculations';
 import { chf } from './src/utils/format';
 
 export default function App() {
   const [data, setData] = useState<AppData | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [screen, setScreen] = useState<ScreenKey>('home');
   const [captureDraft, setCaptureDraft] = useState<CaptureDraft | null>(null);
   const { width, height } = useWindowDimensions();
@@ -30,17 +39,79 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    supabase.auth.getSession().then(({ data: authData }) => {
+      setSession(authData.session);
+      setAuthReady(true);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setAuthReady(true);
+    });
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
     if (data) saveAppData(data);
   }, [data]);
 
+  useEffect(() => {
+    if (!session?.user.id) return;
+
+    setData(currentData => {
+      if (!currentData || currentData.user.id === session.user.id) {
+        return currentData;
+      }
+
+      return {
+        ...currentData,
+        user: {
+          ...initialAppData.user,
+          id: session.user.id,
+          email: session.user.email ?? '',
+          preferences: currentData.user.preferences
+        },
+        friends: []
+      };
+    });
+
+    getRemoteProfile(session.user.id).then(remoteProfile => {
+      setData(currentData => currentData ? ({
+        ...currentData,
+        user: {
+          ...currentData.user,
+          id: session.user.id,
+          name: remoteProfile?.name || currentData.user.name,
+          email: remoteProfile?.email || session.user.email || currentData.user.email,
+          phone: remoteProfile?.phone || currentData.user.phone,
+          avatarUri: remoteProfile?.avatar_url ?? currentData.user.avatarUri,
+          showOnMap: remoteProfile?.show_on_map ?? currentData.user.showOnMap,
+          profileComplete: Boolean(remoteProfile?.name && remoteProfile?.email && remoteProfile?.phone)
+        }
+      }) : currentData);
+    }).catch(() => undefined);
+  }, [session?.user.id]);
+
   const summary = useMemo(() => (data ? getBudgetSummary(data.transactions, data.openAmounts) : null), [data]);
 
-  if (!data || !summary) {
+  if (!authReady || !data || !summary) {
     return (
       <SafeAreaProvider>
         <SafeAreaView style={styles.loading}>
           <ActivityIndicator color={colors.navy} size="large" />
           <Text style={styles.loadingText}>PayStation wird geladen...</Text>
+        </SafeAreaView>
+      </SafeAreaProvider>
+    );
+  }
+
+  if (!session) {
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.safe}>
+          <StatusBar style="dark" />
+          <AuthScreen />
         </SafeAreaView>
       </SafeAreaProvider>
     );
@@ -52,8 +123,39 @@ export default function App() {
     setScreen('home');
   };
 
-  const saveProfile = (profile: { name: string; email: string; phone: string; avatarUri?: string }) => {
-    setData(updateUserProfile(data, profile));
+  const saveProfile = async (profile: { name: string; email: string; phone: string; avatarUri?: string; showOnMap?: boolean }) => {
+    const remoteAvatarUrl = profile.avatarUri ? await uploadRemoteAvatar(session.user.id, profile.avatarUri) : undefined;
+    const nextData = updateUserProfile({
+      ...data,
+      user: {
+        ...data.user,
+        id: session.user.id
+      }
+    }, { ...profile, avatarUri: remoteAvatarUrl });
+
+    await upsertRemoteProfile({
+      id: session.user.id,
+      name: nextData.user.name,
+      email: nextData.user.email,
+      phone: nextData.user.phone,
+      avatarUrl: nextData.user.avatarUri,
+      showOnMap: nextData.user.showOnMap
+    });
+    setData(nextData);
+  };
+
+  const saveMapConsent = async (showOnMap: boolean) => {
+    const nextData = updateUserMapConsent(data, showOnMap);
+    setData(nextData);
+    await updateRemoteMapConsent(session.user.id, showOnMap);
+
+    if (!showOnMap) return;
+
+    const permission = await Location.requestForegroundPermissionsAsync();
+    if (!permission.granted) return;
+
+    const position = await Location.getCurrentPositionAsync({});
+    await updateRemoteLocation(session.user.id, position.coords.latitude, position.coords.longitude);
   };
 
   const saveFriend = (friend: { name: string; email: string; phone: string }) => {
@@ -65,6 +167,17 @@ export default function App() {
 
   const savePreferences = (preferences: Partial<AppData['user']['preferences']>) => {
     setData(updateUserPreferences(data, preferences));
+  };
+
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setSession(null);
+    setData(currentData => currentData ? ({
+      ...currentData,
+      user: initialAppData.user,
+      friends: []
+    }) : currentData);
+    setScreen('home');
   };
 
   const navigateTo = (nextScreen: ScreenKey) => {
@@ -104,8 +217,11 @@ export default function App() {
                   onStartCapture={startCapture}
                   onCancelCapture={cancelCapture}
                   onSaveProfile={saveProfile}
+                  onSaveMapConsent={saveMapConsent}
                   onSavePreferences={savePreferences}
                   onAddFriend={saveFriend}
+                  onlineUserId={session.user.id}
+                  onLogout={logout}
                   onSaveTransaction={saveTransaction}
                 />
               </ScrollView>
@@ -127,8 +243,11 @@ export default function App() {
                   onStartCapture={startCapture}
                   onCancelCapture={cancelCapture}
                   onSaveProfile={saveProfile}
+                  onSaveMapConsent={saveMapConsent}
                   onSavePreferences={savePreferences}
                   onAddFriend={saveFriend}
+                  onlineUserId={session.user.id}
+                  onLogout={logout}
                   onSaveTransaction={saveTransaction}
                 />
               </ScrollView>
@@ -150,8 +269,11 @@ function ScreenContent({
   onStartCapture,
   onCancelCapture,
   onSaveProfile,
+  onSaveMapConsent,
   onSavePreferences,
   onAddFriend,
+  onlineUserId,
+  onLogout,
   onSaveTransaction
 }: {
   screen: ScreenKey;
@@ -161,9 +283,12 @@ function ScreenContent({
   onNavigate: (screen: ScreenKey) => void;
   onStartCapture: (draft: CaptureDraft) => void;
   onCancelCapture: () => void;
-  onSaveProfile: (profile: { name: string; email: string; phone: string; avatarUri?: string }) => void;
+  onSaveProfile: (profile: { name: string; email: string; phone: string; avatarUri?: string; showOnMap?: boolean }) => Promise<void>;
+  onSaveMapConsent: (showOnMap: boolean) => void;
   onSavePreferences: (preferences: Partial<AppData['user']['preferences']>) => void;
   onAddFriend: (friend: { name: string; email: string; phone: string }) => boolean;
+  onlineUserId: string;
+  onLogout: () => void;
   onSaveTransaction: (transaction: Transaction) => void;
 }) {
   if (screen === 'home') {
@@ -175,11 +300,15 @@ function ScreenContent({
   }
 
   if (screen === 'profile') {
-    return <ProfileScreen user={data.user} data={data} summary={summary} onSave={onSaveProfile} onSavePreferences={onSavePreferences} />;
+    return <ProfileScreen user={data.user} data={data} summary={summary} onSave={onSaveProfile} onSaveMapConsent={onSaveMapConsent} onSavePreferences={onSavePreferences} onLogout={onLogout} />;
   }
 
   if (screen === 'friends') {
-    return <FriendsScreen data={data} onAddFriend={onAddFriend} />;
+    return <FriendsScreen data={data} onlineUserId={onlineUserId} onAddFriend={onAddFriend} />;
+  }
+
+  if (screen === 'paymap') {
+    return <PayMapScreen onlineUserId={onlineUserId} />;
   }
 
   if (screen === 'open') {
@@ -316,4 +445,3 @@ const styles = StyleSheet.create({
   tabText: { color: colors.muted, fontWeight: '900', fontSize: 12, textAlign: 'center' },
   activeTabText: { color: 'white' }
 });
-

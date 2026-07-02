@@ -48,6 +48,14 @@ export default function NavIcon({ screen, color, size = 20 }: { screen: ScreenKe
     );
   }
 
+  if (screen === 'paymap') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path d="M12 2C8.69 2 6 4.69 6 8C6 12.5 12 22 12 22C12 22 18 12.5 18 8C18 4.69 15.31 2 12 2ZM12 10.25C10.76 10.25 9.75 9.24 9.75 8C9.75 6.76 10.76 5.75 12 5.75C13.24 5.75 14.25 6.76 14.25 8C14.25 9.24 13.24 10.25 12 10.25Z" fill={color} />
+      </Svg>
+    );
+  }
+
   if (screen === 'capture') {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
