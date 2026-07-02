@@ -123,7 +123,6 @@ export default function ProfileScreen({
             <View style={styles.identityCopy}>
               <Text style={styles.heroTitle}>{displayName}</Text>
               <Text style={styles.heroMail}>{displayEmail}</Text>
-              <Text style={styles.planBadge}>Premium Plan</Text>
             </View>
           </View>
           <PrimaryButton onPress={() => saveProfile()} variant="secondary">{saving ? 'Speichert...' : 'Profil bearbeiten'}</PrimaryButton>
@@ -335,17 +334,6 @@ const styles = StyleSheet.create({
   heroMail: {
     color: colors.textSoft,
     fontWeight: '700'
-  },
-  planBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.aqua,
-    color: colors.teal,
-    fontSize: 12,
-    fontWeight: '800',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radii.pill,
-    overflow: 'hidden'
   },
   row: {
     flexDirection: 'row',

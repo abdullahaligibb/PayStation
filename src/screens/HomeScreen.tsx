@@ -50,7 +50,7 @@ export default function HomeScreen({
       <AppCard>
         <Text style={styles.sectionCaption}>Special Features</Text>
         <View style={styles.featureGrid}>
-          <FeatureButton title="PayRadar" subtitle="Freunde in der Nähe und direkte Beträge" badge="Live" onPress={() => navigate('radar')} />
+          <FeatureButton title="PayMap" subtitle="Karte, Radar und Standortfreigabe" badge="Live" onPress={() => navigate('paymap')} />
           <FeatureButton title="Freunde" subtitle="Kontakte verwalten und neue Personen erfassen" badge={`${data.friends.length}`} onPress={() => navigate('friends')} />
           <FeatureButton title="QR-Pay" subtitle="Forderung als Link oder QR vorbereiten" badge="Neu" onPress={() => navigate('qr')} />
         </View>

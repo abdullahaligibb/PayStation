@@ -16,7 +16,6 @@ import FriendsScreen from './src/screens/FriendsScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import OpenAmountsScreen from './src/screens/OpenAmountsScreen';
 import PayMapScreen from './src/screens/PayMapScreen';
-import PayRadarScreen from './src/screens/PayRadarScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import QRPayScreen from './src/screens/QRPayScreen';
 import TransactionScreen from './src/screens/TransactionScreen';
@@ -206,8 +205,8 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <NavigationContainer>
-        <SafeAreaView style={styles.safe}>
-          <StatusBar style="light" />
+        <SafeAreaView style={styles.appSafe}>
+          <StatusBar style="light" backgroundColor={colors.navyDeep} />
           {isTabletLayout ? (
             <View style={styles.tabletShell}>
               <Sidebar current={visibleScreen} data={data} onNavigate={navigateTo} />
@@ -315,15 +314,11 @@ function ScreenContent({
   }
 
   if (screen === 'paymap') {
-    return <PayMapScreen onlineUserId={onlineUserId} />;
+    return <PayMapScreen onlineUserId={onlineUserId} localFriends={data.friends} openAmounts={data.openAmounts} />;
   }
 
   if (screen === 'open') {
     return <OpenAmountsScreen openAmounts={data.openAmounts} friends={data.friends} />;
-  }
-
-  if (screen === 'radar') {
-    return <PayRadarScreen friends={data.friends} openAmounts={data.openAmounts} />;
   }
 
   if (screen === 'qr') {
@@ -367,7 +362,7 @@ function Sidebar({ current, data, onNavigate }: { current: ScreenKey; data: AppD
         </View>
         <View style={styles.footerCopy}>
           <Text style={styles.footerName} numberOfLines={1}>{data.user.name || 'Profil anlegen'}</Text>
-          <Text style={styles.footerMeta}>{data.user.profileComplete ? 'Premium Plan' : 'Profil unvollständig'}</Text>
+          <Text style={styles.footerMeta}>{data.user.profileComplete ? 'Profil aktiv' : 'Profil unvollständig'}</Text>
         </View>
       </TouchableOpacity>
     </View>
@@ -405,10 +400,10 @@ function QuickPanel({ data, summary, onNavigate }: { data: AppData; summary: Bud
         <Text style={styles.quickEyebrow}>Quick Access</Text>
         <Text style={styles.quickHeadline}>Special Features</Text>
       </LinearGradient>
-      <TouchableOpacity style={styles.radarPreviewCard} onPress={() => onNavigate('radar')}>
+      <TouchableOpacity style={styles.radarPreviewCard} onPress={() => onNavigate('paymap')}>
         <MiniRadarMap radarFriends={radarFriends} />
         <View style={styles.quickPreviewFooter}>
-          <Text style={styles.quickPreviewTitle}>PayRadar</Text>
+          <Text style={styles.quickPreviewTitle}>PayMap Radar</Text>
           <Text style={styles.quickPreviewLink}>Öffnen</Text>
         </View>
       </TouchableOpacity>
@@ -492,6 +487,7 @@ const miniDotPositions = [
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
+  appSafe: { flex: 1, backgroundColor: colors.navyDeep },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   loadingText: { color: colors.navy, marginTop: 12, fontWeight: '700' },
   tabletShell: { flex: 1, flexDirection: 'row', backgroundColor: colors.background },
