@@ -1,13 +1,19 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AmountCard from '../components/AmountCard';
+import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
+import { Friend, User } from '../types';
 import { colors, shadow } from '../theme';
 
-export default function ScanScreen() {
+export default function ScanScreen({ user, friends }: { user: User; friends: Friend[] }) {
+  const people = [{ id: user.id, name: user.name }, ...friends];
   const [detectedAmount, setDetectedAmount] = useState<number | null>(null);
+  const [participantIds, setParticipantIds] = useState<string[]>([user.id]);
   const simulateScan = () => setDetectedAmount(Math.round((20 + Math.random() * 100) * 100) / 100);
+  const toggleParticipant = (id: string) =>
+    setParticipantIds(current => (current.includes(id) ? current.filter(personId => personId !== id) : [...current, id]));
   return (
     <View style={styles.stack}>
       <Header title="Rechnung scannen" subtitle="Beleg erfassen und aufteilen" />
@@ -21,7 +27,24 @@ export default function ScanScreen() {
         </View>
       </View>
       <PrimaryButton onPress={simulateScan}>{detectedAmount === null ? 'Beleg scannen' : 'Erneut scannen'}</PrimaryButton>
-      {detectedAmount !== null ? <AmountCard label="Erkannter Betrag" amount={detectedAmount} /> : null}
+      {detectedAmount !== null ? (
+        <>
+          <AmountCard label="Erkannter Betrag" amount={detectedAmount} />
+          <AppCard>
+            <Text style={styles.cardTitle}>Wer war dabei?</Text>
+            <View style={styles.chips}>
+              {people.map(person => {
+                const selected = participantIds.includes(person.id);
+                return (
+                  <TouchableOpacity key={person.id} style={[styles.chip, selected && styles.chipActive]} onPress={() => toggleParticipant(person.id)}>
+                    <Text style={[styles.chipText, selected && styles.chipTextActive]}>{person.name}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </AppCard>
+        </>
+      ) : null}
     </View>
   );
 }
@@ -35,5 +58,11 @@ const styles = StyleSheet.create({
   cornerTR: { top: 0, right: 0, borderTopWidth: 3, borderRightWidth: 3 },
   cornerBL: { bottom: 0, left: 0, borderBottomWidth: 3, borderLeftWidth: 3 },
   cornerBR: { bottom: 0, right: 0, borderBottomWidth: 3, borderRightWidth: 3 },
-  frameHint: { color: 'rgba(255,255,255,0.85)', fontWeight: '700', textAlign: 'center', paddingHorizontal: 16 }
+  frameHint: { color: 'rgba(255,255,255,0.85)', fontWeight: '700', textAlign: 'center', paddingHorizontal: 16 },
+  cardTitle: { color: colors.navy, fontSize: 18, fontWeight: '900', marginBottom: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: '#E8EEF4' },
+  chipActive: { backgroundColor: colors.navy },
+  chipText: { color: colors.muted, fontWeight: '800' },
+  chipTextActive: { color: 'white' }
 });
