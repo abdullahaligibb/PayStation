@@ -1,7 +1,9 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AmountCard from '../components/AmountCard';
 import AppCard from '../components/AppCard';
+import FeatureButton from '../components/FeatureButton';
 import Header from '../components/Header';
+import PrimaryButton from '../components/PrimaryButton';
 import TransactionItem from '../components/TransactionItem';
 import { AppData, BudgetSummary, CaptureDraft, ScreenKey } from '../types';
 import { colors, radii } from '../theme';
@@ -18,91 +20,129 @@ export default function HomeScreen({
   navigate: (screen: ScreenKey) => void;
   startCapture: (draft: CaptureDraft) => void;
 }) {
+  const recentTransactions = data.transactions.slice(0, 4);
+
   return (
     <View style={styles.stack}>
-      <Header title={`Hallo, ${data.user.name}`} subtitle={germanDate()} />
+      <Header title={`Hallo, ${data.user.name}`} subtitle={germanDate()} eyebrow="Willkommen zurück" />
       <AmountCard
         label="Verfügbares Budget"
         amount={summary.available}
-        tone={summary.available >= 0 ? 'positive' : 'negative'}
-        detailLabel="Offen"
-        detailValue={summary.openBalance}
-        detailTone={summary.openBalance >= 0 ? 'positive' : 'negative'}
+        stats={[
+          { label: 'Einnahmen', value: summary.income, tone: 'positive' },
+          { label: 'Ausgaben', value: -summary.expenses, tone: 'negative' },
+          { label: 'Offen', value: summary.openBalance, tone: summary.openBalance >= 0 ? 'positive' : 'negative' }
+        ]}
       />
-      <View style={styles.grid}>
-        <AmountCard label="Einnahmen" amount={summary.income} tone="positive" />
-        <AmountCard label="Ausgaben" amount={summary.expenses} tone="negative" />
+      <View style={styles.metricRow}>
+        <MetricCard label="Einnahmen" amount={summary.income} tone="positive" />
+        <MetricCard label="Ausgaben" amount={summary.expenses} tone="negative" />
+        <MetricCard label="Offene Posten" amount={Math.abs(summary.openBalance)} tone={summary.openBalance >= 0 ? 'positive' : 'negative'} />
+      </View>
+      <View style={styles.actionRow}>
+        <PrimaryButton onPress={() => startCapture({ type: 'expense', category: 'Alltag', description: 'Neue Ausgabe' })}>
+          Transaktion erfassen
+        </PrimaryButton>
+        <PrimaryButton onPress={() => navigate('qr')} variant="tonal">
+          Rechnung teilen
+        </PrimaryButton>
       </View>
       <AppCard>
-        <Text style={styles.cardTitle}>Schnellaktionen</Text>
-        <View style={styles.actionGrid}>
-          <QuickActionButton
-            title="Einnahme"
-            subtitle="Direkt als Plus erfassen"
-            onPress={() => startCapture({ type: 'income', category: 'Einnahme', description: 'Neue Einnahme' })}
-            tone="positive"
-          />
-          <QuickActionButton
-            title="Ausgabe"
-            subtitle="Sofort als Minus erfassen"
-            onPress={() => startCapture({ type: 'expense', category: 'Alltag', description: 'Neue Ausgabe' })}
-            tone="negative"
-          />
-          <QuickActionButton
-            title="Offen"
-            subtitle="Schulden und Forderungen prüfen"
-            onPress={() => navigate('open')}
-            tone="neutral"
-          />
+        <Text style={styles.sectionCaption}>Special Features</Text>
+        <View style={styles.featureGrid}>
+          <FeatureButton title="PayRadar" subtitle="Freunde in der Nähe und direkte Beträge" badge="Live" onPress={() => navigate('radar')} />
+          <FeatureButton title="Freunde" subtitle="Kontakte verwalten und neue Personen erfassen" badge={`${data.friends.length}`} onPress={() => navigate('friends')} />
+          <FeatureButton title="QR-Pay" subtitle="Forderung als Link oder QR vorbereiten" badge="Neu" onPress={() => navigate('qr')} />
         </View>
       </AppCard>
       <AppCard>
-        <Text style={styles.cardTitle}>Letzte Transaktionen</Text>
-        {data.transactions.map(item => <TransactionItem key={item.id} item={item} />)}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Letzte Transaktionen</Text>
+          <TouchableOpacity onPress={() => navigate('budget')}>
+            <Text style={styles.sectionLink}>Alle anzeigen</Text>
+          </TouchableOpacity>
+        </View>
+        {recentTransactions.length ? (
+          <View style={styles.transactionList}>
+            {recentTransactions.map(item => <TransactionItem key={item.id} item={item} />)}
+          </View>
+        ) : (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyTitle}>Noch keine Transaktionen vorhanden</Text>
+            <Text style={styles.emptyCopy}>Starte mit deiner ersten Einnahme oder Ausgabe, damit die Übersicht mit Daten gefüllt wird.</Text>
+            <PrimaryButton onPress={() => startCapture({ type: 'income', category: 'Einnahme', description: 'Neue Einnahme' })}>
+              Erste Buchung erfassen
+            </PrimaryButton>
+          </View>
+        )}
       </AppCard>
     </View>
   );
 }
 
-function QuickActionButton({
-  title,
-  subtitle,
-  tone,
-  onPress
-}: {
-  title: string;
-  subtitle: string;
-  tone: 'positive' | 'negative' | 'neutral';
-  onPress: () => void;
-}) {
-  const toneStyle = tone === 'positive' ? styles.quickPositive : tone === 'negative' ? styles.quickNegative : styles.quickNeutral;
-
+function MetricCard({ label, amount, tone }: { label: string; amount: number; tone: 'positive' | 'negative' }) {
   return (
-    <TouchableOpacity activeOpacity={0.88} style={[styles.quickActionButton, toneStyle]} onPress={onPress}>
-      <Text style={styles.quickActionTitle}>{title}</Text>
-      <Text style={styles.quickActionSubtitle}>{subtitle}</Text>
-    </TouchableOpacity>
+    <View style={[styles.metricCard, tone === 'positive' ? styles.metricPositive : styles.metricNegative]}>
+      <Text style={styles.metricLabel}>{label}</Text>
+      <Text style={[styles.metricAmount, tone === 'positive' ? styles.metricAmountPositive : styles.metricAmountNegative]}>
+        {tone === 'negative' ? '-' : '+'} {amount} CHF
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: 16 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  cardTitle: { color: colors.navy, fontSize: 18, fontWeight: '900', marginBottom: 6 },
-  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  quickActionButton: {
+  stack: { gap: 18 },
+  metricRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  metricCard: {
     flexGrow: 1,
     flexBasis: 150,
-    minHeight: 110,
-    borderRadius: radii.md,
+    borderRadius: radii.lg,
     padding: 16,
-    justifyContent: 'space-between',
-    gap: 12,
     borderWidth: 1
   },
-  quickPositive: { backgroundColor: colors.greenSoft, borderColor: '#BDE4CF' },
-  quickNegative: { backgroundColor: colors.orangeSoft, borderColor: '#F4C7AA' },
-  quickNeutral: { backgroundColor: colors.cardMuted, borderColor: colors.border },
-  quickActionTitle: { color: colors.navy, fontWeight: '900', fontSize: 16 },
-  quickActionSubtitle: { color: colors.textSoft, fontWeight: '600', lineHeight: 19 }
+  metricPositive: {
+    backgroundColor: colors.greenSoft,
+    borderColor: '#D8EFDE'
+  },
+  metricNegative: {
+    backgroundColor: colors.orangeSoft,
+    borderColor: '#F8DFC9'
+  },
+  metricLabel: {
+    color: colors.textSoft,
+    fontWeight: '700',
+    marginBottom: 8
+  },
+  metricAmount: {
+    fontSize: 24,
+    fontWeight: '900'
+  },
+  metricAmountPositive: {
+    color: colors.green
+  },
+  metricAmountNegative: {
+    color: colors.orange
+  },
+  actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  sectionCaption: {
+    color: colors.muted,
+    fontSize: 12,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 0.8
+  },
+  featureGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12
+  },
+  sectionTitle: { color: colors.navy, fontSize: 19, fontWeight: '900' },
+  sectionLink: { color: colors.teal, fontWeight: '800' },
+  transactionList: { gap: 8 },
+  emptyState: { gap: 12 },
+  emptyTitle: { color: colors.text, fontWeight: '800' },
+  emptyCopy: { color: colors.textSoft, lineHeight: 20 }
 });

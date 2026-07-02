@@ -4,7 +4,7 @@ import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
 import { CaptureDraft, Transaction, TransactionType } from '../types';
-import { colors } from '../theme';
+import { colors, radii } from '../theme';
 import { createId } from '../utils/calculations';
 
 export default function TransactionScreen({
@@ -56,31 +56,54 @@ export default function TransactionScreen({
             </TouchableOpacity>
           ))}
         </View>
-        <Text style={styles.label}>Betrag in CHF</Text>
-        <TextInput style={styles.input} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0.00" />
-        <Text style={styles.label}>Kategorie</Text>
-        <TextInput style={styles.input} value={category} onChangeText={setCategory} placeholder="z.B. Essen & Trinken" />
-        <Text style={styles.label}>Beschreibung</Text>
-        <TextInput style={styles.input} value={description} onChangeText={setDescription} placeholder="Kurze Beschreibung" />
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-        <View style={styles.actions}>
-          <PrimaryButton onPress={save}>{transaction ? 'Änderungen speichern' : 'Speichern'}</PrimaryButton>
-          <PrimaryButton onPress={onCancel} variant="secondary">Abbrechen</PrimaryButton>
-        </View>
       </AppCard>
+      <AppCard>
+        <Text style={styles.label}>Betrag (CHF)</Text>
+        <TextInput style={styles.largeInput} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor={colors.muted} />
+      </AppCard>
+      <AppCard>
+        <Text style={styles.label}>Kategorie</Text>
+        <TextInput style={styles.input} value={category} onChangeText={setCategory} placeholder="Kategorie wählen" placeholderTextColor={colors.muted} />
+      </AppCard>
+      <AppCard>
+        <Text style={styles.label}>Beschreibung</Text>
+        <TextInput style={styles.input} value={description} onChangeText={setDescription} placeholder="z.B. Mittagessen mit Freunden" placeholderTextColor={colors.muted} />
+      </AppCard>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      <View style={styles.actions}>
+        <PrimaryButton onPress={save}>{transaction ? 'Änderungen speichern' : 'Speichern'}</PrimaryButton>
+        <PrimaryButton onPress={onCancel} variant="secondary">Abbrechen</PrimaryButton>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   stack: { gap: 16 },
-  label: { color: colors.text, fontWeight: '800', marginTop: 12, marginBottom: 6 },
-  segment: { flexDirection: 'row', backgroundColor: '#E8EEF4', borderRadius: 8, padding: 4 },
-  segmentItem: { flex: 1, padding: 12, borderRadius: 7, alignItems: 'center' },
-  active: { backgroundColor: colors.navy },
+  label: { color: colors.text, fontWeight: '800', marginBottom: 8 },
+  segment: { flexDirection: 'row', backgroundColor: '#EEF2F6', borderRadius: radii.md, padding: 6, gap: 8 },
+  segmentItem: { flex: 1, paddingVertical: 14, borderRadius: radii.md, alignItems: 'center' },
+  active: { backgroundColor: colors.red },
   segmentText: { color: colors.muted, fontWeight: '800' },
   activeText: { color: 'white' },
-  input: { borderWidth: 1, borderColor: colors.border, backgroundColor: 'white', borderRadius: 8, padding: 13, color: colors.text },
-  error: { color: colors.red, fontWeight: '700', marginTop: 10 },
-  actions: { gap: 10, marginTop: 16 }
+  largeInput: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'white',
+    borderRadius: radii.md,
+    paddingHorizontal: 16,
+    paddingVertical: 18,
+    color: colors.text,
+    fontSize: 20
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'white',
+    borderRadius: radii.md,
+    padding: 15,
+    color: colors.text
+  },
+  error: { color: colors.red, fontWeight: '700', marginTop: -2 },
+  actions: { gap: 10, marginTop: 4 }
 });

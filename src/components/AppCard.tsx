@@ -14,8 +14,8 @@ export default function AppCard({ children, style }: { children: ReactNode; styl
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
-    borderRadius: radii.md,
-    padding: 18,
+    borderRadius: radii.lg,
+    padding: 20,
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
@@ -23,13 +23,13 @@ const styles = StyleSheet.create({
   },
   glow: {
     position: 'absolute',
-    top: -52,
-    right: -28,
-    width: 140,
-    height: 140,
+    top: -54,
+    right: -24,
+    width: 150,
+    height: 150,
     borderRadius: radii.pill,
     backgroundColor: colors.aqua,
-    opacity: 0.9
+    opacity: 0.75
   },
   content: {
     gap: 12

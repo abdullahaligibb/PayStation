@@ -27,14 +27,14 @@ export default function FeatureButton({
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: colors.aqua,
-    borderColor: '#C7E7EF',
+    backgroundColor: colors.card,
+    borderColor: colors.border,
     borderWidth: 1,
     padding: 16,
-    borderRadius: radii.md,
+    borderRadius: radii.lg,
     flexGrow: 1,
     flexBasis: 160,
-    minHeight: 110,
+    minHeight: 104,
     justifyContent: 'space-between',
     gap: 14
   },
@@ -53,8 +53,8 @@ const styles = StyleSheet.create({
   subtitle: { color: colors.textSoft, fontWeight: '600', lineHeight: 19 },
   subtitleDisabled: { color: colors.muted },
   badge: {
-    backgroundColor: colors.white,
-    color: colors.navy,
+    backgroundColor: colors.aqua,
+    color: colors.teal,
     fontSize: 11,
     fontWeight: '900',
     paddingHorizontal: 10,
