@@ -4,6 +4,7 @@ import AmountCard from '../components/AmountCard';
 import CategoryProgressBar from '../components/CategoryProgressBar';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
+import OpenAmountsScreen from './OpenAmountsScreen';
 import { AppData, BudgetSummary, ScreenKey } from '../types';
 import { colors, radii } from '../theme';
 import { getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal } from '../utils/calculations';
@@ -12,11 +13,13 @@ import { chf, monthYearLabel } from '../utils/format';
 export default function BudgetScreen({
   data,
   summary,
-  navigate
+  navigate,
+  onMarkOpenAmountPaid
 }: {
   data: AppData;
   summary: BudgetSummary;
   navigate: (screen: ScreenKey) => void;
+  onMarkOpenAmountPaid: (id: string) => void;
 }) {
   const monthly = getMonthlyBudgetSnapshot(data.transactions);
   const categoryProgress = getCategoryExpenseProgress(data.transactions);
@@ -69,6 +72,9 @@ export default function BudgetScreen({
           </View>
         )}
       </AppCard>
+      <View style={styles.embeddedSection}>
+        <OpenAmountsScreen openAmounts={data.openAmounts} friends={data.friends} onMarkPaid={onMarkOpenAmountPaid} compact />
+      </View>
       <View style={styles.bottomRow}>
         <AppCard style={styles.flexCard}>
           <Text style={styles.sectionTitle}>Monatsstatus</Text>
@@ -134,6 +140,7 @@ const styles = StyleSheet.create({
   emptyState: { gap: 12 },
   emptyTitle: { color: colors.text, fontWeight: '800' },
   emptyCopy: { color: colors.textSoft, lineHeight: 20 },
+  embeddedSection: { marginTop: -2 },
   bottomRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   flexCard: { flexGrow: 1, flexBasis: 280 },
   snapshotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
