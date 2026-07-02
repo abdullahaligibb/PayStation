@@ -11,6 +11,7 @@ export default function ScanScreen({ user, friends }: { user: User; friends: Fri
   const people = [{ id: user.id, name: user.name }, ...friends];
   const [detectedAmount, setDetectedAmount] = useState<number | null>(null);
   const [participantIds, setParticipantIds] = useState<string[]>([user.id]);
+  const [payerId, setPayerId] = useState<string>(user.id);
   const simulateScan = () => setDetectedAmount(Math.round((20 + Math.random() * 100) * 100) / 100);
   const toggleParticipant = (id: string) =>
     setParticipantIds(current => (current.includes(id) ? current.filter(personId => personId !== id) : [...current, id]));
@@ -37,6 +38,19 @@ export default function ScanScreen({ user, friends }: { user: User; friends: Fri
                 const selected = participantIds.includes(person.id);
                 return (
                   <TouchableOpacity key={person.id} style={[styles.chip, selected && styles.chipActive]} onPress={() => toggleParticipant(person.id)}>
+                    <Text style={[styles.chipText, selected && styles.chipTextActive]}>{person.name}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </AppCard>
+          <AppCard>
+            <Text style={styles.cardTitle}>Wer hat bezahlt?</Text>
+            <View style={styles.chips}>
+              {people.filter(person => participantIds.includes(person.id)).map(person => {
+                const selected = payerId === person.id;
+                return (
+                  <TouchableOpacity key={person.id} style={[styles.chip, selected && styles.chipActive]} onPress={() => setPayerId(person.id)}>
                     <Text style={[styles.chipText, selected && styles.chipTextActive]}>{person.name}</Text>
                   </TouchableOpacity>
                 );
