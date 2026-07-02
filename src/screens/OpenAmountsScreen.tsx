@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import OpenAmountItem from '../components/OpenAmountItem';
@@ -7,13 +7,24 @@ import { colors } from '../theme';
 import { chf } from '../utils/format';
 import { getOpenBalance, sumPayables, sumReceivables } from '../utils/openAmounts';
 
-export default function OpenAmountsScreen({ openAmounts, friends }: { openAmounts: OpenAmount[]; friends: Friend[] }) {
+export default function OpenAmountsScreen({ openAmounts, friends, onMarkPaid }: { openAmounts: OpenAmount[]; friends: Friend[]; onMarkPaid?: (id: string) => void }) {
   const friendName = (id: string) => friends.find(friend => friend.id === id)?.name ?? 'Unbekannt';
-  const receivable = sumReceivables(openAmounts);
-  const payable = sumPayables(openAmounts);
-  const balance = getOpenBalance(openAmounts);
-  const receivables = openAmounts.filter(item => item.direction === 'receivable');
-  const payables = openAmounts.filter(item => item.direction === 'payable');
+  const confirmMarkPaid = (id: string) => {
+    Alert.alert(
+      'Als bezahlt markieren?',
+      'Möchtest du diesen offenen Betrag wirklich als bezahlt markieren?',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Bezahlt', onPress: () => onMarkPaid?.(id) }
+      ]
+    );
+  };
+  const openItems = openAmounts.filter(item => item.status === 'open');
+  const receivable = sumReceivables(openItems);
+  const payable = sumPayables(openItems);
+  const balance = getOpenBalance(openItems);
+  const receivables = openItems.filter(item => item.direction === 'receivable');
+  const payables = openItems.filter(item => item.direction === 'payable');
   return (
     <View style={styles.stack}>
       <Header title="Offene Beträge" subtitle="Aktuelle Schulden & Forderungen" />
@@ -31,7 +42,7 @@ export default function OpenAmountsScreen({ openAmounts, friends }: { openAmount
           </View>
         </View>
       </View>
-      {openAmounts.length === 0 ? (
+      {openItems.length === 0 ? (
         <AppCard>
           <Text style={styles.emptyTitle}>Keine offenen Beträge</Text>
           <Text style={styles.emptyText}>Aktuell ist alles beglichen – niemand schuldet dir etwas und du schuldest niemandem etwas.</Text>
@@ -42,13 +53,13 @@ export default function OpenAmountsScreen({ openAmounts, friends }: { openAmount
             <Text style={styles.cardTitle}>Du bekommst</Text>
             {receivables.length === 0
               ? <Text style={styles.sectionEmpty}>Keine offenen Forderungen</Text>
-              : receivables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
+              : receivables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} onMarkPaid={onMarkPaid ? () => confirmMarkPaid(item.id) : undefined} />)}
           </AppCard>
           <AppCard>
             <Text style={styles.cardTitle}>Du schuldest</Text>
             {payables.length === 0
               ? <Text style={styles.sectionEmpty}>Keine offenen Schulden</Text>
-              : payables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} />)}
+              : payables.map(item => <OpenAmountItem key={item.id} item={item} friendName={friendName(item.friendId)} onMarkPaid={onMarkPaid ? () => confirmMarkPaid(item.id) : undefined} />)}
           </AppCard>
         </>
       )}
