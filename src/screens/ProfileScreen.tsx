@@ -104,38 +104,84 @@ export default function ProfileScreen({
 
   const displayName = user.name || 'Neuer Nutzer';
   const displayEmail = user.email || 'E-Mail fehlt';
-  const displayPhone = user.phone || 'Telefonnummer fehlt';
 
   return (
     <View style={styles.stack}>
-      <Header title="Profil" subtitle={user.profileComplete ? 'Dein Konto ist bereit' : 'Lege dein echtes PayStation-Konto an'} />
+      <Header title="Profil" subtitle="Einstellungen und Konto" />
       {!user.profileComplete ? (
         <AppCard style={styles.noticeCard}>
           <Text style={styles.noticeTitle}>Profil abschliessen</Text>
           <Text style={styles.noticeText}>Name, E-Mail und Telefonnummer sind nötig, damit Freunde dich eindeutig hinzufügen können.</Text>
         </AppCard>
       ) : null}
-      <AppCard>
-        <View style={styles.heroRow}>
-          <View style={styles.avatar}>
-            {user.avatarUri ? <Image source={{ uri: user.avatarUri }} style={styles.avatarImage} /> : <Text style={styles.avatarText}>{displayName.trim().charAt(0).toUpperCase() || 'P'}</Text>}
+      <View style={styles.heroRow}>
+        <AppCard style={styles.heroCard}>
+          <View style={styles.identityRow}>
+            <View style={styles.avatar}>
+              {avatarUri ? <Image source={{ uri: avatarUri }} style={styles.avatarImage} /> : <Text style={styles.avatarText}>{displayName.trim().charAt(0).toUpperCase() || 'P'}</Text>}
+            </View>
+            <View style={styles.identityCopy}>
+              <Text style={styles.heroTitle}>{displayName}</Text>
+              <Text style={styles.heroMail}>{displayEmail}</Text>
+              <Text style={styles.planBadge}>Premium Plan</Text>
+            </View>
           </View>
-          <View style={styles.heroCopy}>
-            <Text style={styles.heroTitle}>{displayName}</Text>
-            <Text style={styles.heroMail}>{displayEmail}</Text>
-            <Text style={styles.heroPhone}>{displayPhone}</Text>
+          <PrimaryButton onPress={() => saveProfile()} variant="secondary">{saving ? 'Speichert...' : 'Profil bearbeiten'}</PrimaryButton>
+        </AppCard>
+        <AppCard style={styles.accountCard}>
+          <Text style={styles.sectionTitle}>Konto</Text>
+          <View style={styles.accountList}>
+            <AccountRow label="Freunde verwalten" value={`${data.friends.length} Kontakte`} />
+            <AccountRow label="Datenschutz" value="Lokal gespeichert" />
+            <AccountRow label="Hilfe & Support" value="PayStation Hilfe" />
+            <AccountRow label="Status" value={user.profileComplete ? 'Aktiv' : 'Unvollständig'} />
           </View>
-        </View>
-      </AppCard>
+        </AppCard>
+      </View>
+      <View style={styles.row}>
+        <AppCard style={styles.halfCard}>
+          <Text style={styles.sectionTitle}>Deine Statistik</Text>
+          <View style={styles.statsGrid}>
+            <StatBox label="Transaktionen" value={String(data.transactions.length)} />
+            <StatBox label="Geteilte Rechnungen" value={String(data.sharedBills.length)} />
+            <StatBox label="Freunde" value={String(data.friends.length)} />
+            <StatBox label="Budget" value={chf(summary.available)} />
+          </View>
+        </AppCard>
+        <AppCard style={styles.halfCard}>
+          <Text style={styles.sectionTitle}>Einstellungen</Text>
+          <View style={styles.toggleList}>
+            <SettingsToggle
+              title="Standortfreigabe"
+              description="Für PayRadar und Treffpunkte."
+              value={user.preferences.locationSharingEnabled}
+              onToggle={nextValue => onSavePreferences({ locationSharingEnabled: nextValue })}
+            />
+            <SettingsToggle
+              title="Benachrichtigungen"
+              description="Hinweise zu offenen Beträgen und neuen Einträgen."
+              value={user.preferences.notificationsEnabled}
+              onToggle={nextValue => onSavePreferences({ notificationsEnabled: nextValue })}
+            />
+          </View>
+        </AppCard>
+      </View>
       <AppCard>
         <Text style={styles.sectionTitle}>Persönliche Daten</Text>
-        <Text style={styles.sectionCopy}>Diese Angaben werden für dein Konto und für die Freundesuche verwendet.</Text>
-        <Text style={styles.label}>Name</Text>
-        <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Dein Name" />
-        <Text style={styles.label}>E-Mail</Text>
-        <TextInput style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="dein.name@mail.ch" />
-        <Text style={styles.label}>Telefonnummer</Text>
-        <TextInput style={styles.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+41 79 123 45 67" />
+        <View style={styles.formGrid}>
+          <View style={styles.formField}>
+            <Text style={styles.label}>Name</Text>
+            <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Dein Name" placeholderTextColor={colors.muted} />
+          </View>
+          <View style={styles.formField}>
+            <Text style={styles.label}>E-Mail</Text>
+            <TextInput style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="dein.name@mail.ch" placeholderTextColor={colors.muted} />
+          </View>
+          <View style={styles.formField}>
+            <Text style={styles.label}>Telefonnummer</Text>
+            <TextInput style={styles.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+41 79 123 45 67" placeholderTextColor={colors.muted} />
+          </View>
+        </View>
         <Text style={styles.label}>Profilbild</Text>
         <View style={styles.imageActions}>
           <PrimaryButton onPress={() => pickImage('camera')} variant="secondary">Kamera</PrimaryButton>
@@ -211,8 +257,8 @@ export default function ProfileScreen({
 function StatBox({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.statBox}>
-      <Text style={styles.statLabel}>{label}</Text>
       <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
 }
@@ -227,9 +273,7 @@ function AccountRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  stack: {
-    gap: 16
-  },
+  stack: { gap: 18 },
   noticeCard: {
     backgroundColor: colors.aqua,
     borderColor: '#B9E5EE'
@@ -245,14 +289,27 @@ const styles = StyleSheet.create({
   },
   heroRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12
+  },
+  heroCard: {
+    flexGrow: 1,
+    flexBasis: 260
+  },
+  accountCard: {
+    flexGrow: 1,
+    flexBasis: 260
+  },
+  identityRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 16
   },
   avatar: {
-    width: 76,
-    height: 76,
+    width: 82,
+    height: 82,
     borderRadius: radii.pill,
-    backgroundColor: colors.aqua,
+    backgroundColor: colors.blue,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden'
@@ -262,13 +319,13 @@ const styles = StyleSheet.create({
     height: '100%'
   },
   avatarText: {
-    color: colors.navy,
-    fontSize: 28,
+    color: colors.white,
+    fontSize: 30,
     fontWeight: '900'
   },
-  heroCopy: {
+  identityCopy: {
     flex: 1,
-    gap: 5
+    gap: 6
   },
   heroTitle: {
     color: colors.navy,
@@ -276,12 +333,19 @@ const styles = StyleSheet.create({
     fontWeight: '900'
   },
   heroMail: {
-    color: colors.teal,
-    fontWeight: '800'
-  },
-  heroPhone: {
     color: colors.textSoft,
     fontWeight: '700'
+  },
+  planBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.aqua,
+    color: colors.teal,
+    fontSize: 12,
+    fontWeight: '800',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radii.pill,
+    overflow: 'hidden'
   },
   row: {
     flexDirection: 'row',
@@ -290,7 +354,7 @@ const styles = StyleSheet.create({
   },
   halfCard: {
     flexGrow: 1,
-    flexBasis: 220
+    flexBasis: 260
   },
   sectionTitle: {
     color: colors.navy,
@@ -300,26 +364,6 @@ const styles = StyleSheet.create({
   sectionCopy: {
     color: colors.textSoft,
     lineHeight: 20
-  },
-  label: {
-    color: colors.text,
-    fontWeight: '800',
-    marginTop: 6
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
-    borderRadius: radii.md,
-    padding: 13,
-    color: colors.text
-  },
-  imageActions: {
-    flexDirection: 'row',
-    gap: 10
-  },
-  actions: {
-    gap: 10
   },
   statsGrid: {
     flexDirection: 'row',
@@ -331,42 +375,72 @@ const styles = StyleSheet.create({
     flexBasis: 120,
     backgroundColor: colors.cardMuted,
     borderRadius: radii.md,
-    padding: 14,
-    gap: 4
+    padding: 16,
+    gap: 6
+  },
+  statValue: {
+    color: colors.navy,
+    fontSize: 28,
+    fontWeight: '900'
   },
   statLabel: {
     color: colors.muted,
     fontSize: 12,
     fontWeight: '700'
   },
-  statValue: {
-    color: colors.navy,
-    fontWeight: '900'
-  },
   toggleList: {
     gap: 14
   },
   accountList: {
-    gap: 12
+    gap: 8
   },
   accountRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 12,
-    paddingBottom: 12,
+    paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: colors.border
   },
   accountLabel: {
-    color: colors.textSoft,
+    color: colors.text,
     fontWeight: '700'
   },
   accountValue: {
-    color: colors.navy,
-    fontWeight: '900',
+    color: colors.textSoft,
+    fontWeight: '700',
     flexShrink: 1,
     textAlign: 'right'
+  },
+  formGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12
+  },
+  formField: {
+    flexGrow: 1,
+    flexBasis: 180,
+    gap: 8
+  },
+  label: {
+    color: colors.text,
+    fontWeight: '800'
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
+    borderRadius: radii.md,
+    padding: 14,
+    color: colors.text
+  },
+  imageActions: {
+    flexDirection: 'row',
+    gap: 10
+  },
+  actions: {
+    gap: 10
   },
   error: {
     color: colors.red,
