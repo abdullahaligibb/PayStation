@@ -80,6 +80,9 @@ export default function PayRadarScreen({ friends, openAmounts }: { friends: Frie
           <Text style={styles.offText}>PayRadar ist ausgeschaltet. Aktiviere es, um Freunde in der Nähe zu sehen.</Text>
         </AppCard>
       )}
+      <Text style={styles.privacyText}>
+        PayRadar verwendet deinen ungefähren Standort nur lokal auf diesem Gerät. Deine Position wird nicht gespeichert oder mit anderen geteilt.
+      </Text>
     </View>
   );
 }
@@ -119,5 +122,6 @@ const styles = StyleSheet.create({
   activePillText: { fontWeight: '800' },
   activePillTextOn: { color: 'white' },
   activePillTextOff: { color: colors.muted },
-  offText: { color: colors.muted, fontWeight: '600', lineHeight: 20 }
+  offText: { color: colors.muted, fontWeight: '600', lineHeight: 20 },
+  privacyText: { color: colors.muted, fontSize: 12, lineHeight: 18, paddingHorizontal: 4 }
 });
