@@ -11,11 +11,12 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "PayStation nutzt die Kamera, damit du ein Profilbild aufnehmen kannst.",
-        "NSPhotoLibraryUsageDescription": "PayStation nutzt deine Galerie, damit du ein Profilbild auswählen kannst."
+        "NSPhotoLibraryUsageDescription": "PayStation nutzt deine Galerie, damit du ein Profilbild auswählen kannst.",
+        "NSLocationWhenInUseUsageDescription": "PayStation nutzt deinen Standort nur mit Zustimmung, damit Freunde dich auf der PayMap sehen können."
       }
     },
     "android": {
-      "permissions": ["CAMERA", "READ_MEDIA_IMAGES"],
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES", "ACCESS_FINE_LOCATION"],
       "adaptiveIcon": {
         "backgroundColor": "#1F3F68"
       }

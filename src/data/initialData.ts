@@ -7,6 +7,7 @@ export const initialAppData: AppData = {
     email: '',
     phone: '',
     profileComplete: false,
+    showOnMap: false,
     preferences: {
       locationSharingEnabled: false,
       notificationsEnabled: true

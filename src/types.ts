@@ -1,5 +1,5 @@
 export type TransactionType = 'income' | 'expense';
-export type ScreenKey = 'home' | 'budget' | 'profile' | 'capture' | 'friends' | 'open' | 'radar' | 'qr';
+export type ScreenKey = 'home' | 'budget' | 'profile' | 'capture' | 'friends' | 'paymap' | 'open' | 'radar' | 'qr';
 
 export interface CaptureDraft {
   type: TransactionType;
@@ -14,6 +14,7 @@ export interface User {
   phone: string;
   avatarUri?: string;
   profileComplete: boolean;
+  showOnMap: boolean;
   preferences: UserPreferences;
 }
 
