@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoData } from '../src/data/demoData';
-import { addFriend, createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal, markOpenAmountPaid, splitBill, updateUserPreferences, updateUserProfile, upsertTransaction } from '../src/utils/calculations';
+import { addFriend, createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal, markOpenAmountPaid, splitBill, updateUserPreferences, updateUserProfile, upsertTransaction, upsertTransactionWithOpenAmount } from '../src/utils/calculations';
 import { Transaction } from '../src/types';
 
 describe('PayStation base calculations', () => {
@@ -45,6 +45,66 @@ describe('PayStation base calculations', () => {
 
     expect(next.transactions).toHaveLength(1);
     expect(next.transactions[0]).toEqual(updated);
+  });
+
+  it('creates an open amount from a transaction settlement', () => {
+    const tx: Transaction = {
+      id: 'tx-with-friend',
+      type: 'expense',
+      amount: 24,
+      category: 'Essen',
+      description: 'Lunch',
+      date: '2026-07-02T09:00:00.000Z'
+    };
+
+    const next = upsertTransactionWithOpenAmount(demoData, tx, {
+      friendId: demoData.friends[0].id,
+      direction: 'receivable',
+      amount: 12,
+      reason: 'Lunch'
+    });
+
+    expect(next.transactions[0]).toEqual(tx);
+    expect(next.openAmounts[0]).toMatchObject({
+      friendId: demoData.friends[0].id,
+      direction: 'receivable',
+      amount: 12,
+      reason: 'Lunch',
+      status: 'open',
+      sourceTransactionId: tx.id
+    });
+  });
+
+  it('replaces the linked open amount when a transaction settlement changes', () => {
+    const tx: Transaction = {
+      id: 'tx-settlement-update',
+      type: 'expense',
+      amount: 30,
+      category: 'Essen',
+      description: 'Pizza',
+      date: '2026-07-02T09:00:00.000Z'
+    };
+    const withOpenAmount = upsertTransactionWithOpenAmount(demoData, tx, {
+      friendId: demoData.friends[0].id,
+      direction: 'receivable',
+      amount: 15,
+      reason: 'Pizza'
+    });
+
+    const next = upsertTransactionWithOpenAmount(withOpenAmount, tx, {
+      friendId: demoData.friends[1].id,
+      direction: 'payable',
+      amount: 8,
+      reason: 'Getränke'
+    });
+
+    expect(next.openAmounts.filter(item => item.sourceTransactionId === tx.id)).toHaveLength(1);
+    expect(next.openAmounts[0]).toMatchObject({
+      friendId: demoData.friends[1].id,
+      direction: 'payable',
+      amount: 8,
+      reason: 'Getränke'
+    });
   });
 
   it('updates user profile data and normalizes email casing', () => {

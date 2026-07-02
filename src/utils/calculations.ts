@@ -1,5 +1,12 @@
 import { AppData, BudgetSummary, CategoryProgressItem, Friend, MonthlyBudgetSnapshot, OpenAmount, SavingsGoalCardData, Transaction } from '../types';
 
+export interface TransactionOpenAmountPayload {
+  friendId: string;
+  direction: OpenAmount['direction'];
+  amount: number;
+  reason: string;
+}
+
 export function createId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -94,6 +101,36 @@ export function upsertTransaction(data: AppData, transaction: Transaction): AppD
     transactions: exists
       ? data.transactions.map(item => item.id === transaction.id ? transaction : item)
       : [transaction, ...data.transactions]
+  };
+}
+
+export function upsertTransactionWithOpenAmount(
+  data: AppData,
+  transaction: Transaction,
+  openAmount?: TransactionOpenAmountPayload
+): AppData {
+  const nextData = upsertTransaction(data, transaction);
+  const openAmountsWithoutPrevious = nextData.openAmounts.filter(item => item.sourceTransactionId !== transaction.id);
+
+  if (!openAmount || !openAmount.friendId || openAmount.amount <= 0) {
+    return {
+      ...nextData,
+      openAmounts: openAmountsWithoutPrevious
+    };
+  }
+
+  return {
+    ...nextData,
+    openAmounts: [{
+      id: createId('open'),
+      friendId: openAmount.friendId,
+      direction: openAmount.direction,
+      amount: Math.round(openAmount.amount * 100) / 100,
+      reason: openAmount.reason.trim() || transaction.description,
+      status: 'open',
+      createdAt: transaction.date,
+      sourceTransactionId: transaction.id
+    }, ...openAmountsWithoutPrevious]
   };
 }
 

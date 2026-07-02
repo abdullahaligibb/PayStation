@@ -1,7 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AmountCard from '../components/AmountCard';
 import AppCard from '../components/AppCard';
-import FeatureButton from '../components/FeatureButton';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
 import TransactionItem from '../components/TransactionItem';
@@ -47,14 +46,6 @@ export default function HomeScreen({
           Rechnung teilen
         </PrimaryButton>
       </View>
-      <AppCard>
-        <Text style={styles.sectionCaption}>Special Features</Text>
-        <View style={styles.featureGrid}>
-          <FeatureButton title="PayMap" subtitle="Karte, Radar und Standortfreigabe" badge="Live" onPress={() => navigate('paymap')} />
-          <FeatureButton title="Freunde" subtitle="Kontakte verwalten und neue Personen erfassen" badge={`${data.friends.length}`} onPress={() => navigate('friends')} />
-          <FeatureButton title="QR-Pay" subtitle="Forderung als Link oder QR vorbereiten" badge="Neu" onPress={() => navigate('qr')} />
-        </View>
-      </AppCard>
       <AppCard>
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Letzte Transaktionen</Text>
@@ -125,14 +116,6 @@ const styles = StyleSheet.create({
     color: colors.orange
   },
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  sectionCaption: {
-    color: colors.muted,
-    fontSize: 12,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8
-  },
-  featureGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',

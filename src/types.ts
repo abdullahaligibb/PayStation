@@ -52,6 +52,7 @@ export interface OpenAmount {
   status: 'open' | 'paid';
   createdAt: string;
   paidAt?: string;
+  sourceTransactionId?: string;
 }
 
 export interface Transaction {
