@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import AmountCard from '../components/AmountCard';
 import Header from '../components/Header';
 import PrimaryButton from '../components/PrimaryButton';
 import { colors, shadow } from '../theme';
@@ -20,6 +21,7 @@ export default function ScanScreen() {
         </View>
       </View>
       <PrimaryButton onPress={simulateScan}>{detectedAmount === null ? 'Beleg scannen' : 'Erneut scannen'}</PrimaryButton>
+      {detectedAmount !== null ? <AmountCard label="Erkannter Betrag" amount={detectedAmount} /> : null}
     </View>
   );
 }
