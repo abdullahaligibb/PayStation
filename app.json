@@ -8,9 +8,14 @@
     "scheme": "paystation",
     "assetBundlePatterns": ["**/*"],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "PayStation nutzt die Kamera, damit du ein Profilbild aufnehmen kannst.",
+        "NSPhotoLibraryUsageDescription": "PayStation nutzt deine Galerie, damit du ein Profilbild auswählen kannst."
+      }
     },
     "android": {
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES"],
       "adaptiveIcon": {
         "backgroundColor": "#1F3F68"
       }

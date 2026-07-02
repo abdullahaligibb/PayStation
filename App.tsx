@@ -1,11 +1,12 @@
 ﻿import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import NavIcon from './src/components/NavIcon';
 import { appScreens } from './src/navigation/screens';
 import BudgetScreen from './src/screens/BudgetScreen';
+import FriendsScreen from './src/screens/FriendsScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import OpenAmountsScreen from './src/screens/OpenAmountsScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
@@ -14,7 +15,7 @@ import TransactionScreen from './src/screens/TransactionScreen';
 import { loadAppData, saveAppData } from './src/services/storage';
 import { colors } from './src/theme';
 import { AppData, BudgetSummary, CaptureDraft, OpenAmount, ScreenKey, Transaction } from './src/types';
-import { getBudgetSummary, updateUserPreferences, updateUserProfile, upsertTransaction } from './src/utils/calculations';
+import { addFriend, getBudgetSummary, updateUserPreferences, updateUserProfile, upsertTransaction } from './src/utils/calculations';
 import { chf } from './src/utils/format';
 
 export default function App() {
@@ -51,8 +52,15 @@ export default function App() {
     setScreen('home');
   };
 
-  const saveProfile = (profile: { name: string; email: string }) => {
+  const saveProfile = (profile: { name: string; email: string; phone: string; avatarUri?: string }) => {
     setData(updateUserProfile(data, profile));
+  };
+
+  const saveFriend = (friend: { name: string; email: string; phone: string }) => {
+    const nextData = addFriend(data, friend);
+    const added = nextData.friends !== data.friends;
+    setData(nextData);
+    return added;
   };
 
   const savePreferences = (preferences: Partial<AppData['user']['preferences']>) => {
@@ -76,6 +84,8 @@ export default function App() {
     setScreen('home');
   };
 
+  const visibleScreen = data.user.profileComplete ? screen : 'profile';
+
   return (
     <SafeAreaProvider>
       <NavigationContainer>
@@ -83,10 +93,10 @@ export default function App() {
           <StatusBar style="light" />
           {isTabletLayout ? (
             <View style={styles.tabletShell}>
-              <Sidebar current={screen} onNavigate={navigateTo} />
+              <Sidebar current={visibleScreen} data={data} onNavigate={navigateTo} />
               <ScrollView style={styles.main} contentContainerStyle={styles.tabletContent}>
                 <ScreenContent
-                  screen={screen}
+                  screen={visibleScreen}
                   data={data}
                   summary={summary}
                   captureDraft={captureDraft}
@@ -95,6 +105,7 @@ export default function App() {
                   onCancelCapture={cancelCapture}
                   onSaveProfile={saveProfile}
                   onSavePreferences={savePreferences}
+                  onAddFriend={saveFriend}
                   onSaveTransaction={saveTransaction}
                 />
               </ScrollView>
@@ -104,11 +115,11 @@ export default function App() {
             <>
               <View style={styles.appBar}>
                 <Text style={styles.brand}>PayStation</Text>
-                <ProfileButton active={screen === 'profile'} onPress={() => navigateTo('profile')} />
+                <ProfileButton active={visibleScreen === 'profile'} avatarUri={data.user.avatarUri} onPress={() => navigateTo('profile')} />
               </View>
               <ScrollView style={styles.main} contentContainerStyle={styles.content}>
                 <ScreenContent
-                  screen={screen}
+                  screen={visibleScreen}
                   data={data}
                   summary={summary}
                   captureDraft={captureDraft}
@@ -117,10 +128,11 @@ export default function App() {
                   onCancelCapture={cancelCapture}
                   onSaveProfile={saveProfile}
                   onSavePreferences={savePreferences}
+                  onAddFriend={saveFriend}
                   onSaveTransaction={saveTransaction}
                 />
               </ScrollView>
-              <BottomTabs current={screen} onNavigate={navigateTo} />
+              <BottomTabs current={visibleScreen} onNavigate={navigateTo} />
             </>
           )}
         </SafeAreaView>
@@ -139,6 +151,7 @@ function ScreenContent({
   onCancelCapture,
   onSaveProfile,
   onSavePreferences,
+  onAddFriend,
   onSaveTransaction
 }: {
   screen: ScreenKey;
@@ -148,8 +161,9 @@ function ScreenContent({
   onNavigate: (screen: ScreenKey) => void;
   onStartCapture: (draft: CaptureDraft) => void;
   onCancelCapture: () => void;
-  onSaveProfile: (profile: { name: string; email: string }) => void;
+  onSaveProfile: (profile: { name: string; email: string; phone: string; avatarUri?: string }) => void;
   onSavePreferences: (preferences: Partial<AppData['user']['preferences']>) => void;
+  onAddFriend: (friend: { name: string; email: string; phone: string }) => boolean;
   onSaveTransaction: (transaction: Transaction) => void;
 }) {
   if (screen === 'home') {
@@ -164,6 +178,10 @@ function ScreenContent({
     return <ProfileScreen user={data.user} data={data} summary={summary} onSave={onSaveProfile} onSavePreferences={onSavePreferences} />;
   }
 
+  if (screen === 'friends') {
+    return <FriendsScreen data={data} onAddFriend={onAddFriend} />;
+  }
+
   if (screen === 'open') {
     return <OpenAmountsScreen openAmounts={data.openAmounts} friends={data.friends} />;
   }
@@ -175,13 +193,13 @@ function ScreenContent({
   return <TransactionScreen initialDraft={captureDraft ?? undefined} onSave={onSaveTransaction} onCancel={onCancelCapture} />;
 }
 
-function Sidebar({ current, onNavigate }: { current: ScreenKey; onNavigate: (screen: ScreenKey) => void }) {
+function Sidebar({ current, data, onNavigate }: { current: ScreenKey; data: AppData; onNavigate: (screen: ScreenKey) => void }) {
   return (
     <View style={styles.sidebar}>
       <Text style={styles.sidebarBrand}>PayStation</Text>
       <View style={styles.sidebarHeaderRow}>
         <Text style={styles.sidebarSubline}>Budget & Split</Text>
-        <ProfileButton active={current === 'profile'} onPress={() => onNavigate('profile')} compact />
+        <ProfileButton active={current === 'profile'} avatarUri={data.user.avatarUri} onPress={() => onNavigate('profile')} compact />
       </View>
       <View style={styles.sidebarNav}>
         {appScreens.map(item => (
@@ -208,10 +226,10 @@ function BottomTabs({ current, onNavigate }: { current: ScreenKey; onNavigate: (
   );
 }
 
-function ProfileButton({ active, onPress, compact = false }: { active: boolean; onPress: () => void; compact?: boolean }) {
+function ProfileButton({ active, avatarUri, onPress, compact = false }: { active: boolean; avatarUri?: string; onPress: () => void; compact?: boolean }) {
   return (
     <TouchableOpacity style={[styles.profileButton, compact && styles.compactProfileButton, active && styles.activeProfileButton]} onPress={onPress}>
-      <NavIcon screen="profile" color={active ? 'white' : colors.navy} size={compact ? 17 : 20} />
+      {avatarUri ? <Image source={{ uri: avatarUri }} style={styles.profileImage} /> : <NavIcon screen="profile" color={active ? 'white' : colors.navy} size={compact ? 17 : 20} />}
     </TouchableOpacity>
   );
 }
@@ -269,7 +287,8 @@ const styles = StyleSheet.create({
   activeSideText: { color: 'white' },
   appBar: { backgroundColor: colors.navy, paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { color: 'white', fontSize: 24, fontWeight: '900' },
-  profileButton: { width: 42, height: 42, borderRadius: 999, backgroundColor: 'white', alignItems: 'center', justifyContent: 'center' },
+  profileButton: { width: 42, height: 42, borderRadius: 999, backgroundColor: 'white', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  profileImage: { width: '100%', height: '100%' },
   compactProfileButton: { width: 34, height: 34 },
   activeProfileButton: { backgroundColor: colors.teal },
   main: { flex: 1, backgroundColor: colors.background },

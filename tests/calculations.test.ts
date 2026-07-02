@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoData } from '../src/data/demoData';
-import { createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal, markOpenAmountPaid, splitBill, updateUserPreferences, updateUserProfile, upsertTransaction } from '../src/utils/calculations';
+import { addFriend, createSharedBill, deleteTransaction, getBudgetSummary, getCategoryExpenseProgress, getMonthlyBudgetSnapshot, getSuggestedSavingsGoal, markOpenAmountPaid, splitBill, updateUserPreferences, updateUserProfile, upsertTransaction } from '../src/utils/calculations';
 import { Transaction } from '../src/types';
 
 describe('PayStation base calculations', () => {
@@ -50,12 +50,31 @@ describe('PayStation base calculations', () => {
   it('updates user profile data and normalizes email casing', () => {
     const next = updateUserProfile(demoData, {
       name: 'Gabriel Muster',
-      email: 'Gabriel@PayStation.CH'
+      email: 'Gabriel@PayStation.CH',
+      phone: '+41 79 555 66 77'
     });
 
     expect(next.user.name).toBe('Gabriel Muster');
     expect(next.user.email).toBe('gabriel@paystation.ch');
+    expect(next.user.phone).toBe('+41 79 555 66 77');
+    expect(next.user.profileComplete).toBe(true);
     expect(next.transactions).toEqual(demoData.transactions);
+  });
+
+  it('adds a real friend with email and phone number', () => {
+    const next = addFriend(demoData, {
+      name: 'Mykyta',
+      email: 'Mykyta@PayStation.CH',
+      phone: '+41 79 888 99 00'
+    });
+
+    expect(next.friends[0]).toMatchObject({
+      name: 'Mykyta',
+      email: 'mykyta@paystation.ch',
+      phone: '+41 79 888 99 00',
+      status: 'accepted'
+    });
+    expect(next.friends).toHaveLength(demoData.friends.length + 1);
   });
 
   it('updates user preferences without overwriting other user data', () => {

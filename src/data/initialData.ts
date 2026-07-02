@@ -1,0 +1,19 @@
+import { AppData } from '../types';
+
+export const initialAppData: AppData = {
+  user: {
+    id: 'user-local',
+    name: '',
+    email: '',
+    phone: '',
+    profileComplete: false,
+    preferences: {
+      locationSharingEnabled: false,
+      notificationsEnabled: true
+    }
+  },
+  friends: [],
+  transactions: [],
+  sharedBills: [],
+  openAmounts: []
+};
