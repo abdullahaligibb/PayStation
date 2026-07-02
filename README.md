@@ -47,3 +47,7 @@ npm run typecheck
 ## Lokale Persistenz
 
 Die App nutzt `@react-native-async-storage/async-storage`. Beim ersten Start werden Demo-Daten gespeichert. Neu erfasste Transaktionen bleiben nach einem Neustart erhalten.
+
+Supabase tokens:
+EXPO_PUBLIC_SUPABASE_URL=https://veiglqcxiakfeujxxskd.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fQkG1QjHNpgjAmO2qCx9UA_e2BevGrE
