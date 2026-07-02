@@ -24,7 +24,7 @@ import { supabase } from './src/services/supabase';
 import { getRemoteProfile, updateRemoteLocation, updateRemoteMapConsent, uploadRemoteAvatar, upsertRemoteProfile } from './src/services/supabaseData';
 import { colors, gradients, radii } from './src/theme';
 import { AppData, BudgetSummary, CaptureDraft, OpenAmount, ScreenKey, Transaction } from './src/types';
-import { addFriend, getBudgetSummary, updateUserMapConsent, updateUserPreferences, updateUserProfile, upsertTransaction } from './src/utils/calculations';
+import { addFriend, getBudgetSummary, TransactionOpenAmountPayload, updateUserMapConsent, updateUserPreferences, updateUserProfile, upsertTransactionWithOpenAmount } from './src/utils/calculations';
 import { chf } from './src/utils/format';
 import { buildRadarFriends } from './src/utils/radar';
 
@@ -120,8 +120,8 @@ export default function App() {
     );
   }
 
-  const saveTransaction = (transaction: Transaction) => {
-    setData(upsertTransaction(data, transaction));
+  const saveTransaction = (transaction: Transaction, openAmount?: TransactionOpenAmountPayload) => {
+    setData(upsertTransactionWithOpenAmount(data, transaction, openAmount));
     setCaptureDraft(null);
     setScreen('home');
   };
@@ -295,7 +295,7 @@ function ScreenContent({
   onAddFriend: (friend: { name: string; email: string; phone: string }) => boolean;
   onlineUserId: string;
   onLogout: () => void;
-  onSaveTransaction: (transaction: Transaction) => void;
+  onSaveTransaction: (transaction: Transaction, openAmount?: TransactionOpenAmountPayload) => void;
 }) {
   if (screen === 'home') {
     return <HomeScreen data={data} summary={summary} navigate={onNavigate} startCapture={onStartCapture} />;
@@ -325,7 +325,7 @@ function ScreenContent({
     return <QRPayScreen openAmounts={data.openAmounts} friends={data.friends} />;
   }
 
-  return <TransactionScreen initialDraft={captureDraft ?? undefined} onSave={onSaveTransaction} onCancel={onCancelCapture} />;
+  return <TransactionScreen friends={data.friends} initialDraft={captureDraft ?? undefined} onSave={onSaveTransaction} onCancel={onCancelCapture} />;
 }
 
 function Sidebar({ current, data, onNavigate }: { current: ScreenKey; data: AppData; onNavigate: (screen: ScreenKey) => void }) {
@@ -398,7 +398,7 @@ function QuickPanel({ data, summary, onNavigate }: { data: AppData; summary: Bud
     <View style={styles.quickPanel}>
       <LinearGradient colors={gradients.hero} style={styles.quickHeader}>
         <Text style={styles.quickEyebrow}>Quick Access</Text>
-        <Text style={styles.quickHeadline}>Special Features</Text>
+        <Text style={styles.quickHeadline}>Schnellzugriff</Text>
       </LinearGradient>
       <TouchableOpacity style={styles.radarPreviewCard} onPress={() => onNavigate('paymap')}>
         <MiniRadarMap radarFriends={radarFriends} />
