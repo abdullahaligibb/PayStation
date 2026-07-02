@@ -1,7 +1,6 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+﻿import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AmountCard from '../components/AmountCard';
 import AppCard from '../components/AppCard';
-import FeatureButton from '../components/FeatureButton';
 import Header from '../components/Header';
 import TransactionItem from '../components/TransactionItem';
 import { AppData, BudgetSummary, CaptureDraft, ScreenKey } from '../types';
@@ -58,14 +57,6 @@ export default function HomeScreen({
         </View>
       </AppCard>
       <AppCard>
-        <Text style={styles.cardTitle}>Special Features</Text>
-        <View style={styles.featureGrid}>
-          <FeatureButton title="Offene Beträge" subtitle="Forderungen und Schulden im Blick behalten" badge="Live" onPress={() => navigate('open')} />
-          <FeatureButton title="QR-Pay" subtitle="Zahlungslink und Code folgen im nächsten Schritt" badge="Bald" disabled onPress={() => {}} />
-          <FeatureButton title="GruppenSplit" subtitle="Gemeinsame Ausgaben sauber vorbereiten" badge="Bald" disabled onPress={() => {}} />
-        </View>
-      </AppCard>
-      <AppCard>
         <Text style={styles.cardTitle}>Letzte Transaktionen</Text>
         {data.transactions.map(item => <TransactionItem key={item.id} item={item} />)}
       </AppCard>
@@ -113,6 +104,6 @@ const styles = StyleSheet.create({
   quickNegative: { backgroundColor: colors.orangeSoft, borderColor: '#F4C7AA' },
   quickNeutral: { backgroundColor: colors.cardMuted, borderColor: colors.border },
   quickActionTitle: { color: colors.navy, fontWeight: '900', fontSize: 16 },
-  quickActionSubtitle: { color: colors.textSoft, fontWeight: '600', lineHeight: 19 },
-  featureGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }
+  quickActionSubtitle: { color: colors.textSoft, fontWeight: '600', lineHeight: 19 }
 });
+
