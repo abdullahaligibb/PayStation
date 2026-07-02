@@ -1,7 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import AppCard from '../components/AppCard';
 import Header from '../components/Header';
 import { Friend, OpenAmount } from '../types';
 import { colors, shadow } from '../theme';
+import { chf } from '../utils/format';
 import { buildRadarFriends } from '../utils/radar';
 
 const MAX_RADIUS = 110;
@@ -10,9 +13,17 @@ const MARKER_HALF = 16;
 
 export default function PayRadarScreen({ friends, openAmounts }: { friends: Friend[]; openAmounts: OpenAmount[] }) {
   const radarFriends = buildRadarFriends(friends, openAmounts);
+  const [active, setActive] = useState(true);
   return (
     <View style={styles.stack}>
       <Header title="PayRadar" subtitle="Freunde in der Nähe" />
+      <View style={styles.toolbar}>
+        <TouchableOpacity style={[styles.activePill, active ? styles.activePillOn : styles.activePillOff]} onPress={() => setActive(value => !value)}>
+          <Text style={[styles.activePillText, active ? styles.activePillTextOn : styles.activePillTextOff]}>{active ? '📶 Aktiv' : 'Inaktiv'}</Text>
+        </TouchableOpacity>
+      </View>
+      {active ? (
+        <>
       <View style={styles.radarCard}>
         <View style={styles.ringOuter}>
           <View style={styles.ringMiddle}>
@@ -46,6 +57,32 @@ export default function PayRadarScreen({ friends, openAmounts }: { friends: Frie
           </View>
         </View>
       </View>
+      <AppCard>
+        <Text style={styles.listTitle}>Alle in der Nähe</Text>
+        {radarFriends.map(radarFriend => (
+          <View key={radarFriend.friend.id} style={styles.listRow}>
+            <View style={[styles.listAvatar, radarFriend.direction === 'receivable' ? styles.markerReceivable : radarFriend.direction === 'payable' ? styles.markerPayable : styles.markerSettled]}>
+              <Text style={styles.markerText}>{radarFriend.friend.name.charAt(0)}</Text>
+            </View>
+            <View style={styles.listTexts}>
+              <Text style={styles.listName}>{radarFriend.friend.name}</Text>
+              <Text style={styles.listMeta}>{radarFriend.distanceMeters}m entfernt</Text>
+            </View>
+            <Text style={[styles.listAmount, radarFriend.direction === 'receivable' ? styles.amountReceivable : radarFriend.direction === 'payable' ? styles.amountPayable : styles.amountSettled]}>
+              {radarFriend.direction === 'settled' ? 'beglichen' : `${radarFriend.direction === 'receivable' ? '+' : '-'} ${chf(radarFriend.amount)}`}
+            </Text>
+          </View>
+        ))}
+      </AppCard>
+        </>
+      ) : (
+        <AppCard>
+          <Text style={styles.offText}>PayRadar ist ausgeschaltet. Aktiviere es, um Freunde in der Nähe zu sehen.</Text>
+        </AppCard>
+      )}
+      <Text style={styles.privacyText}>
+        PayRadar verwendet deinen ungefähren Standort nur lokal auf diesem Gerät. Deine Position wird nicht gespeichert oder mit anderen geteilt.
+      </Text>
     </View>
   );
 }
@@ -67,5 +104,24 @@ const styles = StyleSheet.create({
   legend: { position: 'absolute', right: 12, bottom: 12, backgroundColor: 'white', borderRadius: 8, padding: 10, gap: 6 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   legendDot: { width: 10, height: 10, borderRadius: 999 },
-  legendText: { color: colors.text, fontSize: 12, fontWeight: '700' }
+  legendText: { color: colors.text, fontSize: 12, fontWeight: '700' },
+  listTitle: { color: colors.navy, fontSize: 18, fontWeight: '900', marginBottom: 6 },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#EDF2F6' },
+  listAvatar: { width: 36, height: 36, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  listTexts: { flex: 1 },
+  listName: { color: colors.text, fontWeight: '800' },
+  listMeta: { color: colors.muted, marginTop: 3, fontSize: 12 },
+  listAmount: { fontWeight: '900' },
+  amountReceivable: { color: colors.green },
+  amountPayable: { color: colors.orange },
+  amountSettled: { color: colors.muted },
+  toolbar: { flexDirection: 'row', justifyContent: 'flex-end' },
+  activePill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
+  activePillOn: { backgroundColor: colors.green },
+  activePillOff: { backgroundColor: '#E8EEF4' },
+  activePillText: { fontWeight: '800' },
+  activePillTextOn: { color: 'white' },
+  activePillTextOff: { color: colors.muted },
+  offText: { color: colors.muted, fontWeight: '600', lineHeight: 20 },
+  privacyText: { color: colors.muted, fontSize: 12, lineHeight: 18, paddingHorizontal: 4 }
 });
