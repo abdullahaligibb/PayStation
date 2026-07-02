@@ -16,7 +16,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 describe('PayStation storage', () => {
-  it('does not persist local financial data', async () => {
+  it('persists local financial data', async () => {
     const dataWithFinancialEntries: AppData = {
       ...demoData,
       transactions: [{
@@ -50,9 +50,9 @@ describe('PayStation storage', () => {
     await saveAppData(dataWithFinancialEntries);
     const loaded = await loadAppData();
 
-    expect(loaded.transactions).toEqual([]);
-    expect(loaded.sharedBills).toEqual([]);
-    expect(loaded.openAmounts).toEqual([]);
+    expect(loaded.transactions).toEqual(dataWithFinancialEntries.transactions);
+    expect(loaded.sharedBills).toEqual(dataWithFinancialEntries.sharedBills);
+    expect(loaded.openAmounts).toEqual(dataWithFinancialEntries.openAmounts);
     expect(loaded.user.email).toBe(demoData.user.email);
   });
 });
