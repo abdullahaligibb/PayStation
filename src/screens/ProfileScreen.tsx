@@ -42,7 +42,7 @@ export default function ProfileScreen({
     }
 
     if (!nextEmail || !nextEmail.includes('@')) {
-      setError('Bitte gib eine gueltige E-Mail ein.');
+      setError('Bitte gib eine gültige E-Mail ein.');
       setSaved('');
       return;
     }
@@ -54,7 +54,7 @@ export default function ProfileScreen({
 
   return (
     <View style={styles.stack}>
-      <Header title="Profil" subtitle="Dein Bereich fuer Konto, Einstellungen und Ueberblick" />
+      <Header title="Profil" subtitle="Dein Bereich für Konto, Einstellungen und Überblick" />
       <AppCard>
         <View style={styles.heroRow}>
           <View style={styles.avatar}>
@@ -63,13 +63,13 @@ export default function ProfileScreen({
           <View style={styles.heroCopy}>
             <Text style={styles.heroTitle}>{user.name}</Text>
             <Text style={styles.heroMail}>{user.email}</Text>
-            <Text style={styles.heroText}>Hier verwaltest du deine persoenlichen Daten, damit Home und Profil immer synchron bleiben.</Text>
+            <Text style={styles.heroText}>Hier verwaltest du deine persönlichen Daten, damit Home und Profil immer synchron bleiben.</Text>
           </View>
         </View>
       </AppCard>
       <AppCard>
-        <Text style={styles.sectionTitle}>Persoenliche Daten</Text>
-        <Text style={styles.sectionCopy}>Passe hier deinen Namen und deine E-Mail an. Der Begruessungstext auf Home uebernimmt den Namen direkt.</Text>
+        <Text style={styles.sectionTitle}>Persönliche Daten</Text>
+        <Text style={styles.sectionCopy}>Passe hier deinen Namen und deine E-Mail an. Der Begrüßungstext auf Home übernimmt den Namen direkt.</Text>
         <Text style={styles.label}>Name</Text>
         <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Dein Name" />
         <Text style={styles.label}>E-Mail</Text>
@@ -87,7 +87,7 @@ export default function ProfileScreen({
             }}
             variant="secondary"
           >
-            Zuruecksetzen
+            Zurücksetzen
           </PrimaryButton>
         </View>
       </AppCard>
@@ -103,7 +103,7 @@ export default function ProfileScreen({
         </AppCard>
         <AppCard style={styles.halfCard}>
           <Text style={styles.sectionTitle}>Einstellungen</Text>
-          <Text style={styles.sectionCopy}>Steuere hier die wichtigsten Freigaben fuer Profil und Alltag.</Text>
+          <Text style={styles.sectionCopy}>Steuere hier die wichtigsten Freigaben für Profil und Alltag.</Text>
           <View style={styles.toggleList}>
             <SettingsToggle
               title="Standortfreigabe"
@@ -113,7 +113,7 @@ export default function ProfileScreen({
             />
             <SettingsToggle
               title="Benachrichtigungen"
-              description="Informiert dich ueber offene Betraege, neue Eintraege und Profilaktionen."
+              description="Informiert dich über offene Beträge, neue Einträge und Profilaktionen."
               value={user.preferences.notificationsEnabled}
               onToggle={nextValue => onSavePreferences({ notificationsEnabled: nextValue })}
             />
@@ -124,8 +124,8 @@ export default function ProfileScreen({
         <Text style={styles.sectionTitle}>Konto</Text>
         <View style={styles.accountList}>
           <AccountRow label="Konto-ID" value={user.id} />
-          <AccountRow label="Speicherung" value="Lokal auf diesem Geraet" />
-          <AccountRow label="Status" value={user.preferences.notificationsEnabled ? 'Aktiv' : 'Eingeschraenkt'} />
+          <AccountRow label="Speicherung" value="Lokal auf diesem Gerät" />
+          <AccountRow label="Status" value={user.preferences.notificationsEnabled ? 'Aktiv' : 'Eingeschränkt'} />
         </View>
       </AppCard>
     </View>

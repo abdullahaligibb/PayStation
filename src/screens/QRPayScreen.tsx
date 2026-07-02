@@ -17,10 +17,10 @@ export default function QRPayScreen({ openAmounts, friends }: { openAmounts: Ope
 
   return (
     <View style={styles.stack}>
-      <Header title="QR-Pay" subtitle="Zahlung fuer offene Forderungen vorbereiten" />
+      <Header title="QR-Pay" subtitle="Zahlung für offene Forderungen vorbereiten" />
       <AppCard>
         <Text style={styles.sectionTitle}>Zahlungsbasis</Text>
-        <Text style={styles.sectionCopy}>Waehle einen offenen Betrag aus, damit QR-Pay die passende Forderung vorbereiten kann.</Text>
+        <Text style={styles.sectionCopy}>Wähle einen offenen Betrag aus, damit QR-Pay die passende Forderung vorbereiten kann.</Text>
         {receivables.length ? (
           <View style={styles.optionList}>
             {receivables.map(item => {
@@ -37,14 +37,14 @@ export default function QRPayScreen({ openAmounts, friends }: { openAmounts: Ope
             })}
           </View>
         ) : (
-          <Text style={styles.emptyText}>Aktuell gibt es keine offenen Forderungen, die sich fuer QR-Pay vorbereiten lassen.</Text>
+          <Text style={styles.emptyText}>Aktuell gibt es keine offenen Forderungen, die sich für QR-Pay vorbereiten lassen.</Text>
         )}
       </AppCard>
       <AppCard>
-        <Text style={styles.sectionTitle}>Ausgewaehlter Betrag</Text>
+        <Text style={styles.sectionTitle}>Ausgewählter Betrag</Text>
         {selectedOpenAmount ? (
           <View style={styles.summaryCard}>
-            <Text style={styles.summaryLabel}>Empfaenger</Text>
+            <Text style={styles.summaryLabel}>Empfänger</Text>
             <Text style={styles.summaryValue}>{friendName(selectedOpenAmount.friendId)}</Text>
             <Text style={styles.summaryLabel}>Grund</Text>
             <Text style={styles.summaryValue}>{selectedOpenAmount.reason}</Text>
@@ -52,7 +52,7 @@ export default function QRPayScreen({ openAmounts, friends }: { openAmounts: Ope
             <Text style={styles.summaryAmount}>{chf(selectedOpenAmount.amount)}</Text>
           </View>
         ) : (
-          <Text style={styles.emptyText}>Waehle oben eine Forderung aus, um die QR-Zahlung vorzubereiten.</Text>
+          <Text style={styles.emptyText}>Wähle oben eine Forderung aus, um die QR-Zahlung vorzubereiten.</Text>
         )}
       </AppCard>
     </View>
