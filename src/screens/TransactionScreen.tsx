@@ -68,6 +68,7 @@ export default function TransactionScreen({
 
     const transactionId = transaction?.id ?? createId('tx');
     const transactionDate = transaction?.date ?? new Date().toISOString();
+    // Aus dem Formular entsteht zuerst die eigentliche Transaktion.
     const nextTransaction = {
       id: transactionId,
       type,
@@ -76,6 +77,7 @@ export default function TransactionScreen({
       description: description.trim() || category.trim(),
       date: transactionDate
     };
+    // Bei Freund-Abrechnung entsteht zusaetzlich ein offener Betrag.
     const openAmount: TransactionOpenAmountPayload | undefined = !settleWithFriend ? undefined : {
       friendId: selectedFriendId,
       direction: type === 'expense' ? 'receivable' : 'payable',

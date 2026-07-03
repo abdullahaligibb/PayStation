@@ -1,5 +1,4 @@
 import * as Clipboard from 'expo-clipboard';
-import QRCode from 'qrcode';
 import { useMemo, useState } from 'react';
 import { Linking, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AppCard from '../components/AppCard';
@@ -8,6 +7,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import { colors, radii } from '../theme';
 import { Friend, OpenAmount } from '../types';
 import { chf } from '../utils/format';
+import { buildTwintLink, createQrCells, normalizePhone } from '../utils/qrPay';
 
 export default function QRPayScreen({
   openAmounts,
@@ -19,6 +19,7 @@ export default function QRPayScreen({
   userPhone: string;
 }) {
   const receivables = useMemo(
+    // QR-Pay nutzt nur offene Forderungen, bei denen Freunde dir Geld schulden.
     () => openAmounts.filter(item => item.status === 'open' && item.direction === 'receivable'),
     [openAmounts]
   );
@@ -28,6 +29,7 @@ export default function QRPayScreen({
   const friendName = (id: string) => friends.find(friend => friend.id === id)?.name ?? 'Unbekannt';
   const normalizedPhone = normalizePhone(userPhone);
 
+  // Aus Betrag, Telefonnummer und Grund entsteht der TWINT-Zahlungslink.
   const paymentLink = selectedOpenAmount
     ? buildTwintLink({
         amount: selectedOpenAmount.amount,
@@ -133,40 +135,6 @@ export default function QRPayScreen({
       </AppCard>
     </View>
   );
-}
-
-function buildTwintLink({ amount, recipientPhone, reason }: { amount: number; recipientPhone: string; reason: string }) {
-  const params = new URLSearchParams({
-    phone: recipientPhone,
-    amount: amount.toFixed(2),
-    message: reason
-  });
-
-  return `twint://payment?${params.toString()}`;
-}
-
-function normalizePhone(phone: string) {
-  const trimmed = phone.trim();
-
-  if (!trimmed) return '';
-
-  if (trimmed.startsWith('+')) {
-    return `+${trimmed.replace(/\D/g, '')}`;
-  }
-
-  return trimmed.replace(/\D/g, '');
-}
-
-function createQrCells(value: string) {
-  if (!value) {
-    return { size: 0, cells: [] as boolean[] };
-  }
-
-  const qr = QRCode.create(value, { errorCorrectionLevel: 'M' });
-  return {
-    size: qr.modules.size,
-    cells: Array.from(qr.modules.data, cell => Boolean(cell))
-  };
 }
 
 const styles = StyleSheet.create({

@@ -43,11 +43,13 @@ export default function PayMapScreen({
   const lastNotificationKey = useRef('');
 
   const visibleFriends = useMemo(
+    // Nur Freunde mit PayMap-Freigabe und Standort erscheinen auf der Karte.
     () => friends.filter(friend => friend.show_on_map && friend.latitude != null && friend.longitude != null),
     [friends]
   );
 
   const radarFriends = useMemo(
+    // Radar kombiniert Entfernung und offene Betraege pro sichtbarem Freund.
     () => ownRegion
       ? visibleFriends
           .map(friend => ({
@@ -82,6 +84,7 @@ export default function PayMapScreen({
   }, [onlineUserId]);
 
   useEffect(() => {
+    // Radar-Hinweis erscheint nur, wenn ein naher Freund Geld schuldet.
     if (!radarActive || !nearbyDebtFriends.length) {
       setNotificationStatus(radarActive ? 'Keine Freunde in der Nähe, die dir Geld schulden.' : 'PayMap Radar ist aus.');
       return;
@@ -115,6 +118,7 @@ export default function PayMapScreen({
       }
 
       const position = await Location.getCurrentPositionAsync({});
+      // Punktuelle Standortabfrage, kein dauerhaftes Tracking.
       const nextRegion = {
         latitude: position.coords.latitude,
         longitude: position.coords.longitude,
@@ -239,6 +243,7 @@ function MapFriendRow({ friend }: { friend: RemoteProfile }) {
 }
 
 function getReceivableAmount(profile: RemoteProfile, localFriends: Friend[], openAmounts: OpenAmount[]) {
+  // Remote-Profil wird ueber E-Mail/Telefon dem lokalen Freund zugeordnet.
   const localFriend = localFriends.find(friend => {
     const sameEmail = friend.email.toLowerCase() === profile.email.toLowerCase();
     const samePhone = friend.phone.trim() === profile.phone.trim();
@@ -282,6 +287,7 @@ function getMapRegion(ownRegion: Region | null, visibleFriends: RemoteProfile[])
 }
 
 function getDistanceMeters(startLatitude: number, startLongitude: number, endLatitude: number, endLongitude: number) {
+  // Haversine-Formel: Entfernung zwischen zwei GPS-Punkten.
   const earthRadiusMeters = 6371000;
   const startLatRad = toRadians(startLatitude);
   const endLatRad = toRadians(endLatitude);
