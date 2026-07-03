@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Open amounts feature > keeps the open amounts summary stable 1`] = `
+{
+  "balance": 11,
+  "entries": [
+    {
+      "amount": 18.5,
+      "direction": "receivable",
+      "friendId": "friend-abdullah",
+      "reason": "Mittagessen",
+    },
+    {
+      "amount": 12,
+      "direction": "payable",
+      "friendId": "friend-gabriel",
+      "reason": "Kino",
+    },
+    {
+      "amount": 4.5,
+      "direction": "receivable",
+      "friendId": "friend-abdullah",
+      "reason": "Kaffee",
+    },
+  ],
+  "payable": 12,
+  "receivable": 23,
+}
+`;
