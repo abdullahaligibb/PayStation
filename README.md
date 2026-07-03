@@ -86,7 +86,7 @@ npm run typecheck
 
 ### LB3 Testnachweis
 
-- Branch: `codex/qr-pay-tests`
+- Branch: `feature/qr-pay-tests`
 - Feature: QR-Pay / TWINT QR-Code
 - Unit Test positiv: TWINT-Link wird mit Telefonnummer, Betrag und Grund erstellt.
 - Unit Test negativ: Leere Telefonnummer und leerer QR-Wert liefern keine Zahlungsdaten.
