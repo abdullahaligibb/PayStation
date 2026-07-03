@@ -9,15 +9,8 @@ import { listRemoteFriendRequests, RemoteProfile, updateRemoteLocation } from '.
 import { colors, radii, shadow } from '../theme';
 import { Friend, OpenAmount } from '../types';
 import { chf } from '../utils/format';
+import { buildPayMapRadarFriends, getNearbyDebtFriends, getPayMapRegion, PAYMAP_RADAR_RADIUS_METERS } from '../utils/payMap';
 
-const DEFAULT_REGION: Region = {
-  latitude: 46.947,
-  longitude: 7.4474,
-  latitudeDelta: 0.02,
-  longitudeDelta: 0.02
-};
-
-const RADAR_RADIUS_METERS = 250;
 const notifiedDebtFriendIds = new Set<string>();
 
 
@@ -48,22 +41,13 @@ export default function PayMapScreen({
   );
 
   const radarFriends = useMemo(
-    () => ownRegion
-      ? visibleFriends
-          .map(friend => ({
-            friend,
-            distanceMeters: Math.round(getDistanceMeters(ownRegion.latitude, ownRegion.longitude, friend.latitude!, friend.longitude!)),
-            receivableAmount: getReceivableAmount(friend, localFriends, openAmounts)
-          }))
-          .sort((a, b) => a.distanceMeters - b.distanceMeters)
-      : [],
+    () => buildPayMapRadarFriends({ ownRegion, visibleFriends, localFriends, openAmounts }),
     [ownRegion, visibleFriends, localFriends, openAmounts]
   );
 
-  const nearbyFriends = radarFriends.filter(item => item.distanceMeters <= RADAR_RADIUS_METERS);
-  const nearbyDebtFriends = nearbyFriends.filter(item => item.receivableAmount > 0);
+  const nearbyDebtFriends = getNearbyDebtFriends(radarFriends);
   const hiddenFriends = friends.length - visibleFriends.length;
-  const mapRegion = getMapRegion(ownRegion, visibleFriends);
+  const mapRegion = getPayMapRegion(ownRegion, visibleFriends);
 
   const refreshFriends = async () => {
     const requests = await listRemoteFriendRequests(onlineUserId);
@@ -207,7 +191,7 @@ export default function PayMapScreen({
 }
 
 function RadarFriendRow({ item }: { item: { friend: RemoteProfile; distanceMeters: number; receivableAmount: number } }) {
-  const inRange = item.distanceMeters <= RADAR_RADIUS_METERS;
+  const inRange = item.distanceMeters <= PAYMAP_RADAR_RADIUS_METERS;
   const hasDebt = item.receivableAmount > 0;
 
   return (
@@ -237,66 +221,6 @@ function MapFriendRow({ friend }: { friend: RemoteProfile }) {
     </View>
   );
 }
-
-function getReceivableAmount(profile: RemoteProfile, localFriends: Friend[], openAmounts: OpenAmount[]) {
-  const localFriend = localFriends.find(friend => {
-    const sameEmail = friend.email.toLowerCase() === profile.email.toLowerCase();
-    const samePhone = friend.phone.trim() === profile.phone.trim();
-    return sameEmail || samePhone;
-  });
-
-  if (!localFriend) return 0;
-
-  return openAmounts
-    .filter(item => item.friendId === localFriend.id && item.status === 'open' && item.direction === 'receivable')
-    .reduce((total, item) => total + item.amount, 0);
-}
-
-function getMapRegion(ownRegion: Region | null, visibleFriends: RemoteProfile[]): Region {
-  if (!ownRegion && visibleFriends[0]?.latitude && visibleFriends[0]?.longitude) {
-    return {
-      latitude: visibleFriends[0].latitude,
-      longitude: visibleFriends[0].longitude,
-      latitudeDelta: 0.01,
-      longitudeDelta: 0.01
-    };
-  }
-
-  if (!ownRegion) return DEFAULT_REGION;
-
-  const coordinates = [
-    { latitude: ownRegion.latitude, longitude: ownRegion.longitude },
-    ...visibleFriends.map(friend => ({ latitude: friend.latitude!, longitude: friend.longitude! }))
-  ];
-  const minLatitude = Math.min(...coordinates.map(item => item.latitude));
-  const maxLatitude = Math.max(...coordinates.map(item => item.latitude));
-  const minLongitude = Math.min(...coordinates.map(item => item.longitude));
-  const maxLongitude = Math.max(...coordinates.map(item => item.longitude));
-
-  return {
-    latitude: (minLatitude + maxLatitude) / 2,
-    longitude: (minLongitude + maxLongitude) / 2,
-    latitudeDelta: Math.max((maxLatitude - minLatitude) * 2.4, 0.01),
-    longitudeDelta: Math.max((maxLongitude - minLongitude) * 2.4, 0.01)
-  };
-}
-
-function getDistanceMeters(startLatitude: number, startLongitude: number, endLatitude: number, endLongitude: number) {
-  const earthRadiusMeters = 6371000;
-  const startLatRad = toRadians(startLatitude);
-  const endLatRad = toRadians(endLatitude);
-  const deltaLatRad = toRadians(endLatitude - startLatitude);
-  const deltaLonRad = toRadians(endLongitude - startLongitude);
-  const haversine = Math.sin(deltaLatRad / 2) ** 2
-    + Math.cos(startLatRad) * Math.cos(endLatRad) * Math.sin(deltaLonRad / 2) ** 2;
-
-  return earthRadiusMeters * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
-}
-
-function toRadians(value: number) {
-  return value * Math.PI / 180;
-}
-
 
 const styles = StyleSheet.create({
   stack: { gap: 16 },

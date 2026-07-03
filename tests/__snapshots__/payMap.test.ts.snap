@@ -1,0 +1,27 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`PayMap feature > matches the PayMap radar snapshot 1`] = `
+{
+  "mapRegion": {
+    "latitude": 46.96275,
+    "latitudeDelta": 0.010800000000000408,
+    "longitude": 7.51665,
+    "longitudeDelta": 0.016079999999998762,
+  },
+  "nearbyDebtFriends": [
+    "Gabriel",
+  ],
+  "radarFriends": [
+    {
+      "distanceMeters": 37,
+      "name": "Gabriel",
+      "receivableAmount": 12.5,
+    },
+    {
+      "distanceMeters": 713,
+      "name": "Mykyta",
+      "receivableAmount": 0,
+    },
+  ],
+}
+`;
