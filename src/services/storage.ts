@@ -20,6 +20,7 @@ export async function loadAppData(): Promise<AppData> {
 }
 
 export async function saveAppData(data: AppData): Promise<void> {
+  // AsyncStorage speichert den lokalen App-Zustand auf dem Geraet.
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 

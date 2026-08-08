@@ -39,6 +39,7 @@ export async function upsertRemoteProfile(profile: {
   avatarUrl?: string;
   showOnMap?: boolean;
 }): Promise<void> {
+  // Profile sind remote, damit Freunde dich finden und PayMap dich anzeigen kann.
   const { error } = await supabase.from('profiles').upsert({
     id: profile.id,
     name: profile.name,
@@ -93,6 +94,7 @@ export async function searchRemoteProfiles(query: string, currentUserId: string)
   }
 
   const fields: Array<'email' | 'phone' | 'name'> = ['email', 'phone', 'name'];
+  // Suche laeuft ueber Name, E-Mail und Telefonnummer in der profiles-Tabelle.
   const results = await Promise.all(fields.map(field => supabase
     .from('profiles')
     .select('*')
@@ -110,6 +112,7 @@ export async function searchRemoteProfiles(query: string, currentUserId: string)
 }
 
 export async function sendRemoteFriendRequest(currentUserId: string, addresseeId: string): Promise<void> {
+  // Freundschaften muessen remote gespeichert werden, weil zwei Accounts beteiligt sind.
   const { error } = await supabase.from('friend_requests').insert({
     requester_id: currentUserId,
     addressee_id: addresseeId,
@@ -120,6 +123,7 @@ export async function sendRemoteFriendRequest(currentUserId: string, addresseeId
 }
 
 export async function listRemoteFriendRequests(currentUserId: string): Promise<RemoteFriendRequest[]> {
+  // Laedt eingehende und ausgehende Anfragen fuer den aktuellen Account.
   const { data, error } = await supabase
     .from('friend_requests')
     .select(`
@@ -161,6 +165,7 @@ export async function updateRemoteMapConsent(userId: string, showOnMap: boolean)
 }
 
 export async function updateRemoteLocation(userId: string, latitude: number, longitude: number): Promise<void> {
+  // PayMap speichert die letzte bekannte Position mit Zeitstempel.
   const { error } = await supabase
     .from('profiles')
     .update({

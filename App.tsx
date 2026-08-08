@@ -31,6 +31,7 @@ export default function App() {
   const [data, setData] = useState<AppData | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  // Zentraler Screen-State: Sidebar und BottomTabs setzen nur diesen Wert.
   const [screen, setScreen] = useState<ScreenKey>('home');
   const [captureDraft, setCaptureDraft] = useState<CaptureDraft | null>(null);
   const { width, height } = useWindowDimensions();
@@ -120,6 +121,7 @@ export default function App() {
   }
 
   const saveTransaction = (transaction: Transaction, openAmount?: TransactionOpenAmountPayload) => {
+    // Speichert die Transaktion und erstellt optional den offenen Betrag.
     setData(upsertTransactionWithOpenAmount(data, transaction, openAmount));
     setCaptureDraft(null);
     setScreen('home');
@@ -147,6 +149,7 @@ export default function App() {
   };
 
   const saveMapConsent = async (showOnMap: boolean) => {
+    // PayMap-Freigabe wird lokal und remote gespeichert.
     const nextData = updateUserMapConsent(data, showOnMap);
     setData(nextData);
     await updateRemoteMapConsent(session.user.id, showOnMap);
@@ -302,6 +305,7 @@ function ScreenContent({
   onLogout: () => void;
   onSaveTransaction: (transaction: Transaction, openAmount?: TransactionOpenAmountPayload) => void;
 }) {
+  // Hier wird aus dem Screen-Key der passende Screen gerendert.
   if (screen === 'home') {
     return <HomeScreen data={data} summary={summary} navigate={onNavigate} startCapture={onStartCapture} />;
   }

@@ -12,6 +12,7 @@ export function createId(prefix: string): string {
 }
 
 export function getBudgetSummary(transactions: Transaction[], openAmounts: OpenAmount[] = []): BudgetSummary {
+  // Budgetwerte werden aus Transaktionen und offenen Betraegen berechnet.
   const income = transactions.filter(item => item.type === 'income').reduce((sum, item) => sum + item.amount, 0);
   const expenses = transactions.filter(item => item.type === 'expense').reduce((sum, item) => sum + item.amount, 0);
   const activeOpenAmounts = openAmounts.filter(item => item.status === 'open');
@@ -109,6 +110,7 @@ export function upsertTransactionWithOpenAmount(
   transaction: Transaction,
   openAmount?: TransactionOpenAmountPayload
 ): AppData {
+  // Alte offene Betraege derselben Transaktion werden ersetzt.
   const nextData = upsertTransaction(data, transaction);
   const openAmountsWithoutPrevious = nextData.openAmounts.filter(item => item.sourceTransactionId !== transaction.id);
 

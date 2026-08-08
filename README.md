@@ -84,6 +84,14 @@ npm test
 npm run typecheck
 ```
 
+### LB3 Testnachweis
+
+- Branch: `feature/qr-pay-tests`
+- Feature: QR-Pay / TWINT QR-Code
+- Unit Test positiv: TWINT-Link wird mit Telefonnummer, Betrag und Grund erstellt.
+- Unit Test negativ: Leere Telefonnummer und leerer QR-Wert liefern keine Zahlungsdaten.
+- Snapshot Test: Das generierte QR-Muster fuer einen festen TWINT-Link bleibt stabil.
+
 ## Lokale Persistenz
 
 Die App nutzt `@react-native-async-storage/async-storage`. Budgetdaten, Freunde und offene Beträge werden lokal gespeichert. Supabase wird zusätzlich für Login, Profile, Freundschaftsanfragen, Profilbilder und PayMap-Daten verwendet.
